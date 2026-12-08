@@ -3710,7 +3710,7 @@
           "exId": "p1",
           "name": "Press de banca plano",
           "weight": "",
-          "done": false,
+          "done": true,
           "repsDone": [],
           "target": "4 x 6-10"
         },
