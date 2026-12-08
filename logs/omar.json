@@ -3771,7 +3771,7 @@
         {
           "exId": "exmxe0fu3g",
           "name": "Elevaciones laterales",
-          "weight": "",
+          "weight": "5",
           "done": false,
           "repsDone": [
             "15",
