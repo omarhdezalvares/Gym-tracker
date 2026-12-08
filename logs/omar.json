@@ -3722,7 +3722,7 @@
         {
           "exId": "l2",
           "name": "Press de banca declinado",
-          "weight": "",
+          "weight": "36",
           "done": true,
           "repsDone": [
             "12",
