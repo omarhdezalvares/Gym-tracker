@@ -3783,7 +3783,7 @@
         {
           "exId": "exmxe0kaii",
           "name": "Press frances",
-          "weight": "",
+          "weight": "15",
           "done": false,
           "repsDone": [],
           "target": "3 x 12"
