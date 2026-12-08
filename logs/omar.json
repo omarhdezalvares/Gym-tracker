@@ -3760,7 +3760,7 @@
           "exId": "exmwmx40l9",
           "name": "Extensión de tríceps en polea",
           "weight": "12.5",
-          "done": false,
+          "done": true,
           "repsDone": [
             "12",
             "12",
