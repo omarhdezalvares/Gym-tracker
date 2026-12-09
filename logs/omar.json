@@ -3848,7 +3848,7 @@
         {
           "exId": "l6",
           "name": "Curl martillo",
-          "weight": "",
+          "weight": "24",
           "done": false,
           "repsDone": [],
           "target": "3 x 10-12"
