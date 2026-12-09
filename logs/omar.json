@@ -3828,15 +3828,19 @@
         {
           "exId": "f1",
           "name": "Remo en máquina o barra",
-          "weight": "",
-          "done": false,
-          "repsDone": [],
+          "weight": "29",
+          "done": true,
+          "repsDone": [
+            "12",
+            "12",
+            "12"
+          ],
           "target": "3 x 8-12"
         },
         {
           "exId": "l4",
           "name": "Face pull",
-          "weight": "",
+          "weight": "17",
           "done": false,
           "repsDone": [],
           "target": "3 x 15-20"
