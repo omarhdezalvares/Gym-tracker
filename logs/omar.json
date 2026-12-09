@@ -3850,7 +3850,9 @@
           "name": "Curl martillo",
           "weight": "24",
           "done": false,
-          "repsDone": [],
+          "repsDone": [
+            "12"
+          ],
           "target": "3 x 10-12"
         },
         {
