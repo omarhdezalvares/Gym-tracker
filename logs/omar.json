@@ -3804,7 +3804,7 @@
         {
           "exId": "f2",
           "name": "Jalón al pecho",
-          "weight": "",
+          "weight": "24",
           "done": true,
           "repsDone": [
             "10"
