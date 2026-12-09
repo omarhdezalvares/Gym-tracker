@@ -3855,7 +3855,8 @@
           "weight": "24",
           "done": true,
           "repsDone": [
-            "10"
+            "10",
+            "0"
           ],
           "target": "3 x 10-12"
         },
