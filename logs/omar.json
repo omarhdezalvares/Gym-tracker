@@ -3980,7 +3980,7 @@
         {
           "exId": "c2",
           "name": "Bicicleta / eliptica",
-          "weight": "",
+          "weight": "4",
           "done": false,
           "repsDone": [
             "10"
