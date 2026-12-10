@@ -3931,7 +3931,7 @@
           "exId": "g2",
           "name": "Extensión de cuádriceps",
           "weight": "36",
-          "done": false,
+          "done": true,
           "repsDone": [
             "45",
             "45",
@@ -3956,7 +3956,9 @@
           "name": "Elevación de talones de pie",
           "weight": "",
           "done": false,
-          "repsDone": [],
+          "repsDone": [
+            "12"
+          ],
           "target": "4 x 10-15"
         },
         {
