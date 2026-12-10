@@ -3990,8 +3990,8 @@
         {
           "exId": "exmwcw9g7m",
           "name": "Prensa de pierna",
-          "weight": "",
-          "done": false,
+          "weight": "143",
+          "done": true,
           "repsDone": [
             "12",
             "12",
