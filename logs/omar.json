@@ -3923,17 +3923,24 @@
         {
           "exId": "exmwcvt8wc",
           "name": "Abducción ",
-          "weight": "1",
-          "done": false,
-          "repsDone": [],
+          "weight": "70",
+          "done": true,
+          "repsDone": [
+            "12",
+            "12",
+            "12"
+          ],
           "target": "3 x 12-15"
         },
         {
           "exId": "exmwcvtikm",
           "name": "Aducción ",
-          "weight": "",
-          "done": false,
-          "repsDone": [],
+          "weight": "50",
+          "done": true,
+          "repsDone": [
+            "12",
+            "12"
+          ],
           "target": "3 x 12-15"
         },
         {
