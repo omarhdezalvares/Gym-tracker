@@ -378,6 +378,10 @@
       {
         "id": "nmwcvwn8q6oz",
         "name": "Ms Smart Fit"
+      },
+      {
+        "id": "nmxgv8a1vvpj",
+        "name": "Aveces Si Y Aveces No"
       }
     ],
     "boards": {
@@ -396,8 +400,7 @@
       "cmu75jpai2yn": [
         "nmu75shjz6tq",
         "nmu75t0fct0o",
-        "nmvg15bmihab",
-        "nmu7o116cyzn"
+        "nmvg15bmihab"
       ],
       "cmu75jxgdluy": [
         "nmu75mwq3gdq",
@@ -416,7 +419,8 @@
       "cmu75m4zptty": [
         "nmuevepdzdxy",
         "nmuhoth4djhv",
-        "nmuhoopxa5z6"
+        "nmuhoopxa5z6",
+        "nmxgv8a1vvpj"
       ],
       "cmu78qbpeiz2": [
         "nmu7prudql71"
