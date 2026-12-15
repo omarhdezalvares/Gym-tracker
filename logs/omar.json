@@ -4093,7 +4093,9 @@
           "name": "Press frances",
           "weight": "",
           "done": false,
-          "repsDone": [],
+          "repsDone": [
+            "17"
+          ],
           "target": "3 x 12"
         }
       ],
