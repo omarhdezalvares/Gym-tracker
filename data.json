@@ -382,6 +382,10 @@
       {
         "id": "nmxgv8a1vvpj",
         "name": "Aveces Si Y Aveces No"
+      },
+      {
+        "id": "nmxo0p0xm7sj",
+        "name": "La Pelirroja Rosita"
       }
     ],
     "boards": {
@@ -423,7 +427,8 @@
         "nmxgv8a1vvpj"
       ],
       "cmu78qbpeiz2": [
-        "nmu7prudql71"
+        "nmu7prudql71",
+        "nmxo0p0xm7sj"
       ],
       "cmubz8hhv4th": [
         "nmubzard5kv6",
