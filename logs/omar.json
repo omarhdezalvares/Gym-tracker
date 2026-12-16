@@ -4152,9 +4152,11 @@
         {
           "exId": "l4",
           "name": "Face pull",
-          "weight": "",
+          "weight": "19",
           "done": false,
           "repsDone": [
+            "12",
+            "12",
             "12"
           ],
           "target": "3 x 15-20"
