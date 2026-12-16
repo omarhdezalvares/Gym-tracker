@@ -4173,7 +4173,7 @@
           "exId": "l6",
           "name": "Curl martillo",
           "weight": "24",
-          "done": false,
+          "done": true,
           "repsDone": [
             "12",
             "12",
