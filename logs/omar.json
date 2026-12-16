@@ -4142,7 +4142,10 @@
           "name": "Remo en máquina o barra",
           "weight": "29",
           "done": true,
-          "repsDone": [],
+          "repsDone": [
+            "12",
+            "1"
+          ],
           "target": "3 x 8-12"
         },
         {
