@@ -4129,7 +4129,7 @@
           "exId": "p7",
           "name": "Press militar",
           "weight": "24",
-          "done": false,
+          "done": true,
           "repsDone": [
             "12",
             "12",
@@ -4140,7 +4140,7 @@
         {
           "exId": "f1",
           "name": "Remo en máquina o barra",
-          "weight": "",
+          "weight": "29",
           "done": false,
           "repsDone": [],
           "target": "3 x 8-12"
