@@ -4154,7 +4154,9 @@
           "name": "Face pull",
           "weight": "",
           "done": false,
-          "repsDone": [],
+          "repsDone": [
+            "12"
+          ],
           "target": "3 x 15-20"
         },
         {
