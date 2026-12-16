@@ -4128,7 +4128,7 @@
         {
           "exId": "p7",
           "name": "Press militar",
-          "weight": "",
+          "weight": "24",
           "done": false,
           "repsDone": [
             "12",
