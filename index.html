@@ -10,115 +10,222 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Gymbros.app" />
-<meta name="theme-color" content="#0B0B0F" />
-<link rel="apple-touch-icon" href="icon-180.png" />
-<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png" />
-<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png" />
-<link rel="icon" href="icon-192.png" />
+<meta name="theme-color" content="#0F0F11" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="apple-touch-icon" href="icon-180.png?v=3" />
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png?v=3" />
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png?v=3" />
+<link rel="icon" href="icon-192.png?v=3" />
 <link rel="manifest" href="manifest.json" />
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+  /* Diseño 2026-12 (v2): claro y deportivo, inspirado en apps de gimnasio como Smart Fit.
+     Fondo gris muy claro, tarjetas blancas con sombra suave, encabezado oscuro con saludo,
+     amarillo como color principal, etiquetas cortas en mayúsculas y números grandes. */
   :root{
-    --bg:#1B1B1D; --card:#242426; --border:#333335; --border2:#3A3A3C;
-    --text:#F5F5F5; --muted:#8A8A8D; --omar:#E7B10A; --edson:#4CC9F0; --green:#4ADE80;
+    --bg:#F3F3F5; --surface:#FFFFFF; --surface-2:#F4F4F6; --surface-3:#E6E6EA;
+    --line:#ECECEF; --line-2:#DCDCE1;
+    --text:#141416; --muted:#6E6E76; --faint:#A3A3AB;
+    --accent:#FFB81C; --accent-ink:#141416; --accent-deep:#E09A00;
+    --link:#1F6FD9;
+    --hero:#0F0F11; --hero-2:#1C1C20;
+    --omar:#F2A900; --edson:#1E9BD7; --green:#1FA971; --red:#E5484D; --amber:#E89B0C;
+    --shadow:0 1px 2px rgba(16,16,20,.04),0 6px 18px rgba(16,16,20,.06);
+    --r-lg:18px; --r-md:12px; --r-sm:10px;
+    --font:"Poppins",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
   }
-  *{box-sizing:border-box;}
-  html,body{background:#0B0C10;}
-  body{margin:0;color:var(--text);font-family:'Inter',system-ui,sans-serif;position:relative;overflow-x:hidden;}
-  /* Fondo sobrio: luces acero tenues (y un toque ámbar abajo) para que el vidrio de las tarjetas tenga qué difuminar.
-     Sin filter:blur (iOS lo dibuja mal) y lejos del borde superior para no lavar la barra de estado. */
-  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
-    radial-gradient(60% 40% at 88% 38%, rgba(52,80,107,.30) 0%, transparent 70%),
-    radial-gradient(55% 38% at 8% 66%, rgba(52,68,90,.32) 0%, transparent 70%),
-    radial-gradient(50% 30% at 72% 100%, rgba(120,92,30,.18) 0%, transparent 70%),
-    radial-gradient(ellipse at 50% 45%, transparent 60%, rgba(0,0,0,.35) 100%);}
-  .font-display{font-family:'Bebas Neue',system-ui,sans-serif;letter-spacing:.03em;}
-  .mono{font-family:'JetBrains Mono',monospace;}
-  #app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px;padding-top:calc(env(safe-area-inset-top, 0px) + 28px);padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 84px);min-height:100vh;}
-  .card{background:linear-gradient(155deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.035) 100%);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.35);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);}
+  body{margin:0;color:var(--text);font-family:var(--font);font-size:15px;line-height:1.4;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  .font-display{font-family:var(--font);font-weight:700;letter-spacing:-.02em;}
+  .mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+  #app{position:relative;max-width:520px;margin:0 auto;padding:0 16px;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);min-height:100vh;}
+  h2.section-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0 0 12px;}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
+  .card{background:var(--surface);border-radius:var(--r-lg);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
   .row{display:flex;align-items:center;gap:8px;}
-  .between{display:flex;align-items:center;justify-content:space-between;}
-  .btn{cursor:pointer;border:none;border-radius:10px;font-weight:700;font-size:14px;padding:10px 14px;}
-  .btn-primary{background:var(--omar);color:#1B1B1D;}
-  .btn-ghost{background:var(--bg);border:1px solid var(--border);color:var(--text);}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .btn{cursor:pointer;border:none;border-radius:var(--r-md);font-weight:600;font-size:15px;padding:13px 16px;font-family:inherit;color:var(--text);transition:transform .12s ease,opacity .12s ease;}
+  .btn:active{transform:scale(.97);opacity:.85;}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);}
+  .btn-ghost{background:var(--surface);border:1px solid var(--line-2);color:var(--text);}
+  .btn-link{background:none;border:none;color:var(--link);font-weight:600;font-size:14px;padding:6px 0;cursor:pointer;font-family:inherit;}
   .btn-block{width:100%;}
+  .icon-btn{width:38px;height:38px;flex:none;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;padding:0;font-family:inherit;}
+  .icon-btn:active{transform:scale(.94);}
+  .icon-btn svg{width:18px;height:18px;}
+  /* 16px en los campos: con menos, iOS hace zoom al tocar el campo y la pantalla "brinca" mientras escribes. */
   input[type=text],input[type=password],input[type=number],input[type=date],select{
-    background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit;
+    background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);border-radius:var(--r-sm);padding:10px 12px;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;
   }
+  input:focus,select:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(255,184,28,.25);}
+  input::placeholder{color:var(--faint);}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px;}
   .progress-empty{margin:4px 0 0;}
-  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-  .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-  .pill{border-radius:10px;padding:8px 0;text-align:center;font-weight:700;font-size:12px;border:1px solid var(--border);cursor:pointer;background:var(--bg);color:#D4D4D4;}
-  .pill.active{background:var(--omar);color:#1B1B1D;border:none;}
-  .pill2.active{background:var(--edson)!important;}
-  .bottom-nav{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));max-width:452px;margin:0 auto;display:flex;background:rgba(22,25,31,.55);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.45);border-radius:22px;padding:8px 6px;z-index:40;}
-  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 0 6px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;font-weight:600;font-family:inherit;}
-  .nav-item .nav-icon{display:flex;position:relative;}
-  .nav-item .nav-icon svg{width:22px;height:22px;position:relative;z-index:1;}
-  .nav-item.active .nav-icon::before{content:"";position:absolute;inset:-8px;border-radius:999px;background:radial-gradient(circle, currentColor, transparent 70%);opacity:.4;filter:blur(3px);}
-  .nav-item.active.nav-omar{color:var(--omar);}
-  .nav-item.active.nav-edson{color:var(--edson);}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .pill{border-radius:var(--r-sm);padding:9px 0;text-align:center;font-weight:600;font-size:12px;border:1px solid var(--line-2);cursor:pointer;background:var(--surface);color:var(--muted);font-family:inherit;}
+  .pill.active{background:var(--hero);color:var(--accent);border-color:transparent;}
+
+  /* Encabezado oscuro con saludo (ocupa todo el ancho, debajo de la barra de estado) */
+  .hero{position:relative;margin:0 -16px 0;padding:calc(env(safe-area-inset-top, 0px) + 14px) 20px 64px;color:#fff;overflow:hidden;
+    background:radial-gradient(120% 90% at 100% 0%,#2A2A30 0%,transparent 60%),linear-gradient(160deg,var(--hero-2),var(--hero));}
+  .hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:110px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(255,184,28,0) 0%,rgba(255,184,28,.55) 55%,rgba(255,184,28,.9) 100%);
+    clip-path:polygon(0 85%,30% 70%,55% 40%,75% 30%,100% 0,100% 100%,0 100%);opacity:.35;}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1;}
+  .hero-brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:rgba(255,255,255,.85);}
+  .hero-brand img{width:26px;height:26px;border-radius:7px;}
+  .hero .icon-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;}
+  .hero-hello{position:relative;z-index:1;margin-top:22px;}
+  .hero-hello .eyebrow{color:rgba(255,255,255,.6);margin:0 0 2px;}
+  .hero-hello h1{margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:var(--accent);}
+  .hero-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:rgba(255,255,255,.7);}
+  .hero .save-pill{color:rgba(255,255,255,.8);}
+  .hero .save-pill.error{color:#FF8A8D;}
+  .lift{position:relative;z-index:2;margin-top:-44px;}
+  .hero.compact{padding-bottom:26px;}
+  .hero.compact .hero-hello{margin-top:16px;}
+  .hero.compact .hero-hello h1{font-size:24px;}
+  .hero.compact::after{height:60px;bottom:-24px;}
+  .below-hero{padding-top:18px;}
+  .save-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);}
+  .save-pill::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--green);}
+  .save-pill.pending::before,.save-pill.saving::before{background:var(--accent);animation:pulse 1s ease-in-out infinite;}
+  .save-pill.error{color:var(--red);cursor:pointer;}
+  .save-pill.error::before{background:var(--red);}
+  @keyframes pulse{50%{opacity:.35;}}
+  .banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r-md);margin-bottom:14px;font-size:14px;line-height:1.35;background:var(--surface);box-shadow:var(--shadow);}
+  .banner.update{border-left:4px solid var(--accent);}
+  .banner.error{border-left:4px solid var(--red);}
+  .banner .btn{padding:8px 12px;font-size:14px;flex:none;}
+
+  /* Tarjeta de progreso del día */
+  .bignum{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1;}
+  .track{background:var(--surface-3);border-radius:999px;height:8px;overflow:hidden;}
+  .track > div{height:100%;border-radius:999px;background:var(--accent);transition:width .3s ease;}
+  .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;}
+  .stat-circle{width:56px;height:56px;border-radius:999px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px;font-weight:600;}
+  .stat-cap{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.25;}
+  .divider{height:1px;background:var(--line);margin:16px -16px;}
+  .highlight{display:flex;gap:10px;align-items:stretch;}
+  .highlight .bar-acc{width:4px;border-radius:4px;background:var(--accent);flex:none;}
+
+  /* Navegación inferior */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));z-index:40;}
+  .bottom-nav > *{max-width:173px;}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0 4px;background:none;border:none;cursor:pointer;color:var(--faint);font-size:11px;font-weight:500;font-family:inherit;position:relative;margin:0 auto;}
+  .nav-item .nav-icon{display:flex;}
+  .nav-item .nav-icon svg{width:23px;height:23px;}
+  .nav-item.active{color:var(--text);font-weight:600;}
+  .nav-item.active::before{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);}
+
+  /* Ranking */
   .rank-table{width:100%;border-collapse:collapse;margin-bottom:10px;}
-  .rank-table tr{border-bottom:1px solid var(--border);}
+  .rank-table tr{border-bottom:1px solid var(--line);}
   .rank-table tr:last-child{border-bottom:none;}
-  .rank-table td{padding:6px 0;vertical-align:middle;}
-  .rank-pos{width:40px;font-size:15px;color:var(--muted);}
-  .rank-name{font-weight:600;font-size:14px;word-break:break-word;}
+  .rank-table td{padding:9px 0;vertical-align:middle;}
+  .rank-pos{width:42px;font-size:16px;color:var(--muted);font-weight:600;}
+  .rank-name{font-weight:500;font-size:15px;word-break:break-word;}
   .rank-actions{white-space:nowrap;text-align:right;}
-  .rank-btn{width:36px;height:36px;margin-left:4px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;}
+  .rank-btn{width:34px;height:34px;margin-left:4px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;}
   .rank-btn:disabled{opacity:.3;cursor:default;}
-  .rank-del{color:#F87171;}
+  .rank-del{color:var(--red);}
   .sug-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
   .sug-wrap:empty{display:none;}
-  .sug-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
-  .day-scroll{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
-  .day-scroll::-webkit-scrollbar{display:none;}
-  .day-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:#D4D4D4;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;}
-  .day-chip .day-icon{display:flex;}
-  .day-chip .day-icon svg{width:20px;height:20px;}
-  .day-chip{background:rgba(255,255,255,.05);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
-  .day-chip.active{background:rgba(231,177,10,.22);color:var(--text);border-color:rgba(231,177,10,.5);}
-  .exrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
-  .exrow:last-child{border-bottom:none;}
-  .check{width:30px;height:30px;flex:none;border-radius:999px;border:2px solid #4B4B4E;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1B1B1D;font-weight:900;}
-  .check.done{background:var(--green);border:none;}
-  .exname{font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .exsub{font-size:11px;color:var(--muted);}
-  .wtinput{width:56px;text-align:right;}
-  .exrow{flex-wrap:wrap;}
-  .repsrow{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-left:40px;margin-top:-2px;}
-  .repinput{width:38px;padding:5px 0;text-align:center;font-size:13px;}
-  .repstatus{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;}
-  .repstatus.up{background:rgba(74,222,128,.15);color:var(--green);}
-  .repstatus.ok{background:rgba(231,177,10,.15);color:var(--omar);}
-  .repstatus.low{background:rgba(248,113,113,.15);color:#F87171;}
-  .repstatus.partial{background:rgba(255,255,255,.06);color:var(--muted);}
-  .repprev{flex-basis:100%;font-size:11px;color:var(--muted);}
-  .muted{color:var(--muted);font-size:12px;}
+  .sug-chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;}
+  .page-title{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0;}
+
+  /* Operativa: fecha, días y ejercicios */
+  .date-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .date-input{background:var(--surface-2)!important;border:1px solid var(--line-2)!important;border-radius:999px!important;padding:6px 14px!important;font-size:15px!important;font-weight:500;color:var(--text);min-height:36px;}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .rcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:13px 13px 12px;border-radius:16px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-family:inherit;transition:background .15s ease,border-color .15s ease;}
+  .rcard:active{transform:scale(.98);}
+  .rcard .r-icon{width:32px;height:32px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);}
+  .rcard .r-icon svg{width:17px;height:17px;}
+  .rcard .r-name{font-weight:600;font-size:15px;line-height:1.2;}
+  .rcard .r-meta{font-size:12px;color:var(--muted);}
+  .rcard.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;}
+  .rcard.wide .r-text{display:flex;flex-direction:column;gap:2px;}
+  .rcard.active{background:var(--hero);border-color:var(--hero);color:#fff;}
+  .rcard.active .r-icon{background:rgba(255,255,255,.1);color:var(--accent);}
+  .rcard.active .r-meta{color:rgba(255,255,255,.65);}
+  .rcard.rec:not(.active){border-color:var(--accent);}
+  .r-badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--accent);color:#141416;}
+  .r-done{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:999px;background:#1F9D55;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .step-label{display:inline-flex;align-items:center;gap:6px;}
+  .step-num{width:20px;height:20px;border-radius:999px;background:var(--accent);color:#141416;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;}
+  .day-sub{margin:12px 0 0;font-size:13px;color:var(--muted);}
+  .exlist{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
+  .exlist-head{padding:16px 16px 4px;}
+  .exlist-head h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;}
+  .excard{padding:14px 16px;border-top:1px solid var(--line);transition:background .2s ease;}
+  .exlist-head + .excard{border-top:none;}
+  .excard.done{background:#FFFBF0;}
+  .exhead{display:flex;align-items:center;gap:12px;}
+  .check{width:26px;height:26px;flex:none;border-radius:7px;border:2px solid var(--line-2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--accent-ink);font-weight:800;font-size:14px;padding:0;transition:transform .12s ease;}
+  .check:active{transform:scale(.9);}
+  .check.done{background:var(--accent);border-color:var(--accent);}
+  .exinfo{flex:1;min-width:0;cursor:pointer;}
+  .exname{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .exname .chev{color:var(--link);font-weight:500;}
+  .exsub{font-size:12.5px;color:var(--muted);margin-top:1px;}
+  .wtbox{display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);padding-right:10px;flex:none;}
+  .wtbox:focus-within{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(255,184,28,.25);}
+  .wtbox input{width:62px;text-align:right;background:transparent!important;border:none!important;box-shadow:none!important;padding:9px 6px 9px 10px!important;font-weight:600;}
+  .wtbox span{font-size:13px;color:var(--muted);}
+  .repsrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-left:38px;}
+  .repsrow .lbl{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:2px;}
+  .repinput{width:44px;padding:8px 0!important;text-align:center;font-weight:600;}
+  .repstatus{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;}
+  .repstatus.up{background:rgba(31,169,113,.12);color:var(--green);}
+  .repstatus.ok{background:rgba(255,184,28,.18);color:#9A6A00;}
+  .repstatus.low{background:rgba(229,72,77,.12);color:var(--red);}
+  .repstatus.partial{background:var(--surface-2);color:var(--muted);}
+  .repprev{flex-basis:100%;font-size:12px;color:var(--muted);margin-top:2px;}
+  @media (max-width:390px){ .repsrow{padding-left:0;} .streak .l{font-size:11px;} }
+  .muted{color:var(--muted);font-size:13px;}
   .center{display:flex;align-items:center;justify-content:center;}
-  .calcell{aspect-ratio:1;border-radius:8px;border:1px solid #2E2E30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
-  .calcell.today{border:1.5px solid var(--omar);}
+
+  /* Indicadores */
+  .calcell{aspect-ratio:1;border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+  .calcell.today{box-shadow:inset 0 0 0 2px var(--accent);background:var(--surface);}
   .dot{width:6px;height:6px;border-radius:999px;}
-  .bar-wrap{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:8px;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+  .legend .row{gap:6px;}
+  .streaks{display:flex;gap:8px;margin-bottom:12px;}
+  .streak{flex:1;background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;}
+  .streak .n{font-size:24px;font-weight:700;letter-spacing:-.02em;}
+  .streak .l{font-size:12px;color:var(--muted);}
+  .bar-wrap{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px;}
   .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;}
-  .bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;}
-  .barlabel{font-size:9px;color:var(--muted);margin-top:4px;}
-  #loginScreen,#loadingScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
-  .loginbox{width:100%;max-width:320px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
-  .lockicon{width:56px;height:56px;border-radius:999px;background:var(--omar);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;}
-  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
-  .err{color:#F87171;font-size:12px;margin-bottom:8px;}
-  .spinner{width:32px;height:32px;border:3px solid #3A3A3C;border-top-color:var(--omar);border-radius:999px;animation:spin 0.8s linear infinite;}
+  .bar{width:100%;border-radius:4px;min-height:3px;}
+  .barlabel{font-size:10px;color:var(--faint);margin-top:6px;}
+  .stat-line{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:14px;color:var(--muted);}
+  .stat-line b{font-size:22px;color:var(--text);font-weight:700;letter-spacing:-.02em;}
+
+  /* Login y carga */
+  #loginScreen,#loadingScreen{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top, 0px);}
+  .loginbox{width:100%;max-width:340px;background:var(--surface);border-radius:22px;padding:28px 22px;box-shadow:var(--shadow);}
+  .lockicon{width:60px;height:60px;border-radius:999px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+  .err{color:var(--red);font-size:13px;margin-bottom:10px;}
+  .spinner{width:30px;height:30px;border:3px solid var(--surface-3);border-top-color:var(--accent);border-radius:999px;animation:spin 0.8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   @keyframes confetti-fall{0%{transform:translateY(-16px) rotate(0);opacity:1;}100%{transform:translateY(260px) rotate(360deg);opacity:0;}}
   @keyframes pop-in{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.06);opacity:1;}100%{transform:scale(1);opacity:1;}}
   @keyframes fade-in{from{opacity:0;}to{opacity:1;}}
-  #celebration{position:fixed;inset:0;background:rgba(10,10,11,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade-in .2s ease-out;}
+  @keyframes toast-in{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
+  #celebration{position:fixed;inset:0;background:rgba(15,15,17,.7);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade-in .2s ease-out;}
   .confetti-piece{position:absolute;top:0;width:8px;height:14px;border-radius:2px;}
-  .celeb-card{position:relative;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:32px 24px;max-width:320px;text-align:center;animation:pop-in .4s cubic-bezier(.34,1.56,.64,1);}
-  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border2);padding:8px 16px;border-radius:10px;font-size:12px;color:var(--muted);z-index:60;}
+  .celeb-card{position:relative;background:var(--surface);border-radius:24px;padding:30px 24px;max-width:320px;text-align:center;animation:pop-in .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 20px 50px rgba(0,0,0,.25);}
+  .modal-back{position:fixed;inset:0;background:rgba(15,15,17,.5);display:flex;align-items:flex-end;justify-content:center;z-index:1000;padding:0;animation:fade-in .15s ease-out;}
+  .sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom, 0px));}
+  .sheet .grab{width:40px;height:5px;border-radius:999px;background:var(--surface-3);margin:0 auto 14px;}
+  .toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--hero);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;color:#fff;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 40px);text-align:center;animation:toast-in .2s ease-out;}
 </style>
 </head>
 <body>
@@ -133,6 +240,11 @@ const GH_REPO    = "gym-tracker";       // nombre del repo
 const GH_BRANCH  = "main";              // rama (usualmente "main")
 const GH_PATH    = "data.json";         // rutina + ranking (compartidos), en la raíz del repo
 const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (logs/omar.json, ...) para no pisarse al guardar
+
+// ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
+// esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
+// (o muestran "Hay una versión nueva" si estás a media captura).
+const APP_VERSION = "2026.12.17-4";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -151,7 +263,7 @@ const USERS = {
 };
 
 const PEOPLE = ["Omar", "Edson", "Edgar"];
-const PERSON_COLOR = { Omar: "#E7B10A", Edson: "#4CC9F0", Edgar: "#C084FC" };
+const PERSON_COLOR = { Omar: "#F2A900", Edson: "#1E9BD7", Edgar: "#9B5DE5" };
 // No cuentan para "Asistencia del año" (sí aparecen en calendario y gráficas).
 const EXCLUDED_FROM_YEAR_ATTENDANCE = ["Edgar"];
 // Rutina Torso/Pierna en rotación: se hace siempre el siguiente día de ROTATION,
@@ -185,7 +297,7 @@ const MOTIVATIONAL_PHRASES = [
   "Sin excusas hoy. Lo lograste de principio a fin.",
   "Otro día, otro ladrillo en la construcción de tu meta.",
 ];
-const CONFETTI_COLORS = ["#E7B10A","#4CC9F0","#4ADE80","#F87171","#C084FC"];
+const CONFETTI_COLORS = ["#FFB81C","#1E9BD7","#1FA971","#E5484D","#9B5DE5"];
 
 // Videos de ejemplo de TikTok, elegidos a mano para cada ejercicio de la rutina.
 // Se busca por nombre (sin espacios sobrantes) para que sirva sin importar en qué día aparezca.
@@ -238,7 +350,6 @@ const state = {
   loginError: "",
   loading: true,
   saving: false,
-  statusMsg: "",
   routine: null,
   logs: [],           // sesiones de todas las personas (se leen de logs/*.json)
   shas: {},           // sha de cada archivo en GitHub, necesario para escribir: { data, Omar, Edson, ... }
@@ -258,9 +369,10 @@ const state = {
   ranking: { categories: [], people: [], boards: {} },
   rankingEdit: false,
   rankingDirty: false, // hay cambios de ranking pendientes de guardar
+  saveState: "saved",  // saved | pending | saving | error (se pinta en el encabezado sin redibujar la pantalla)
+  saveError: "",
+  updateAvailable: null, // versión nueva publicada, si la hay
 };
-
-let saveTimer = null;
 
 function todayISO() {
   const d = new Date();
@@ -310,7 +422,7 @@ function logsPath(person) { return `${LOGS_DIR}/${person.toLowerCase()}.json`; }
 // Devuelve { data, sha }, o null si el archivo todavía no existe.
 async function ghReadFile(path) {
   if (LOCAL_MODE) {
-    const res = await fetch(`${path}?_=${Date.now()}`);
+    const res = await fetch(`${path}?_=${Date.now()}`, { cache: "no-store" });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`No se pudo leer ${path} (HTTP ${res.status})`);
     return { data: await res.json(), sha: null };
@@ -318,12 +430,12 @@ async function ghReadFile(path) {
   const token = getToken();
   const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}&_=${Date.now()}`;
   let res = await fetch(url,
-    { headers: token ? { Authorization: `token ${token}`, Accept: "application/vnd.github+json" } : { Accept: "application/vnd.github+json" } }
+    { cache: "no-store", headers: token ? { Authorization: `token ${token}`, Accept: "application/vnd.github+json" } : { Accept: "application/vnd.github+json" } }
   );
   // Token caducado o revocado: el repo es público, así que se puede leer sin él.
   if (res.status === 401 && token) {
     state.tokenInvalid = true;
-    res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+    res = await fetch(url, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
   }
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`No se pudo leer ${path} (HTTP ${res.status})`);
@@ -348,6 +460,8 @@ async function ghWriteFile(path, dataObj, sha, message) {
   if (!res.ok) {
     if (res.status === 409) throw new Error("conflict"); // alguien más escribió primero
     const errBody = await res.json().catch(() => ({}));
+    if (res.status === 422 && /sha/i.test(errBody.message || "")) throw new Error("conflict"); // sha desactualizado
+    if (res.status === 401) { state.tokenInvalid = true; throw new Error("Tu token de GitHub caducó o no es válido: toca 🔑 y pega uno nuevo."); }
     throw new Error(errBody.message || ("No se pudo guardar (HTTP " + res.status + ")"));
   }
   const json = await res.json();
@@ -357,32 +471,74 @@ async function ghWriteFile(path, dataObj, sha, message) {
 /* =========================================================================
    CARGA INICIAL
    ========================================================================= */
+async function readAllFiles() {
+  const [main, ...personFiles] = await Promise.all([GH_PATH, ...PEOPLE.map(logsPath)].map(ghReadFile));
+  if (!main) throw new Error(`no existe ${GH_PATH}`);
+  const logs = [], shas = { data: main.sha };
+  PEOPLE.forEach((p, i) => {
+    const f = personFiles[i];
+    shas[p] = f ? f.sha : null;
+    if (f) logs.push(...(f.data.logs || []));
+  });
+  return { main, logs, shas };
+}
+
 async function loadData() {
   state.loading = true; state.loadError = ""; state.tokenInvalid = false; render();
   try {
-    const [main, ...personFiles] = await Promise.all([GH_PATH, ...PEOPLE.map(logsPath)].map(ghReadFile));
-    if (!main) throw new Error(`no existe ${GH_PATH}`);
+    const { main, logs, shas } = await readAllFiles();
     state.routine = main.data.routine;
     if (!state.routine.cardio) state.routine.cardio = DEFAULT_CARDIO_EXERCISES;
     state.ranking = normalizeRanking(main.data.ranking);
-    state.shas = { data: main.sha };
-    state.logs = [];
-    PEOPLE.forEach((p, i) => {
-      const f = personFiles[i];
-      state.shas[p] = f ? f.sha : null;
-      if (f) state.logs.push(...(f.data.logs || []));
-    });
+    state.shas = shas;
+    state.logs = overlayPending(logs);
   } catch (err) {
     console.error(err);
     state.loadError = err.message;
   }
   state.loading = false;
+  lastRefresh = Date.now();
   if (!state.routine) { render(); return; } // muestra el error en vez de quedarse cargando
   state.hasLoaded = true;
-  if (state.tokenInvalid) state.statusMsg = "⚠ Tu token de GitHub caducó: toca 🔑 y pega uno nuevo para poder guardar.";
-  state.dayKey = findActiveDayFor(state.person, todayISO()) || nextRotationDay(state.person);
+  if (state.tokenInvalid) setSaveState("error", "Tu token de GitHub caducó: toca 🔑 y pega uno nuevo para poder guardar.");
+  state.dayKey = recommendedDayFor(state.person, todayISO());
   rebuildDraft();
   render();
+  // si quedó algo sin subir la vez pasada (app cerrada, sin señal...), se sube ahora
+  if (pendingFor(state.person).length) flushSaves();
+}
+
+// Relectura silenciosa (sin pantalla de carga) al volver a la app o con el botón ↻:
+// así ves lo que guardaron los demás sin tener que cerrar y abrir.
+let lastRefresh = 0;
+async function refreshData(manual) {
+  if (!state.hasLoaded || state.refreshing) return;
+  state.refreshing = true;
+  if (manual) toast("Actualizando…");
+  try {
+    await flushSaves();
+    const { main, logs, shas } = await readAllFiles();
+    // la rutina y el ranking se toman del remoto salvo que estés editándolos aquí
+    const keepRoutine = state.editMode, keepRanking = state.rankingDirty;
+    if (!keepRoutine) {
+      state.routine = main.data.routine;
+      if (!state.routine.cardio) state.routine.cardio = DEFAULT_CARDIO_EXERCISES;
+    }
+    if (!keepRanking) state.ranking = normalizeRanking(main.data.ranking);
+    if (!keepRoutine && !keepRanking) state.shas.data = shas.data;
+    PEOPLE.forEach(p => { state.shas[p] = shas[p]; });
+    state.logs = overlayPending(logs);
+    if (!state.routine[state.dayKey]) state.dayKey = nextRotationDay(state.person);
+    rebuildDraft();
+    renderWhenIdle();
+    if (manual) toast("Al día ✓");
+  } catch (err) {
+    console.error(err);
+    if (manual) toast("⚠ No se pudo actualizar: " + err.message);
+  } finally {
+    state.refreshing = false;
+    lastRefresh = Date.now();
+  }
 }
 
 // Payload único para data.json: cualquier guardado debe pasar por aquí para no
@@ -425,6 +581,18 @@ function findActiveDayFor(person, dateStr) {
   return match ? match.dayKey : null;
 }
 
+// Rutina recomendada para una fecha: la que ya empezó ese día, o la siguiente de la
+// rotación después de su último día completado antes de esa fecha.
+function recommendedDayFor(person, dateStr) {
+  const active = findActiveDayFor(person, dateStr);
+  if (active) return active;
+  const last = state.logs
+    .filter(l => l.person === person && l.anyDone && ROTATION.includes(l.dayKey) && l.date < dateStr)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .pop();
+  return last ? ROTATION[(ROTATION.indexOf(last.dayKey) + 1) % ROTATION.length] : ROTATION[0];
+}
+
 // Día que le toca a la persona: el siguiente de ROTATION después de su último día completado.
 function nextRotationDay(person) {
   const last = state.logs
@@ -448,12 +616,31 @@ function rebuildDraft() {
 }
 
 /* =========================================================================
-   GUARDADO (con protección contra condición de carrera)
+   GUARDADO CONFIABLE
+   1) Cada cambio se apunta al instante en el teléfono (localStorage, "pendientes"),
+      así nada se pierde aunque cierres la app, cambies de día o no haya señal.
+   2) Los pendientes se suben a GitHub de uno en uno (nunca dos guardados a la vez,
+      que era lo que causaba choques de versión) y se borran solo cuando GitHub confirma.
+   3) Si falla, se reintenta solo (y al volver la señal o abrir la app) y el aviso
+      se queda visible en el encabezado hasta que se guarde.
    ========================================================================= */
-async function persist() {
-  if (!state.hasLoaded) return; // nunca guardar antes de terminar de cargar de verdad
-  state.saving = true; render();
+const PENDING_KEY = "gym_pending_v1";
+function readPending() {
+  try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || {}; } catch (e) { return {}; }
+}
+function writePending(p) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch (e) { console.error(e); }
+}
+function pendingFor(person) { return Object.values(readPending()).filter(e => e.person === person); }
+// Lo pendiente en este teléfono es más nuevo que lo de GitHub: se pone encima.
+function overlayPending(logs) {
+  const pend = Object.values(readPending());
+  if (!pend.length) return logs;
+  const ids = new Set(pend.map(e => e.id));
+  return [...logs.filter(l => !ids.has(l.id)), ...pend];
+}
 
+function buildEntry() {
   const dayExercises = (state.routine && state.routine[state.dayKey]) || [];
   const exercisesOut = dayExercises.map(ex => ({
     exId: ex.id, name: ex.name,
@@ -464,43 +651,112 @@ async function persist() {
     target: `${ex.sets} x ${ex.reps}`,
   }));
   const anyDone = exercisesOut.some(e => e.done);
-  const newEntry = { id: entryId(), person: state.person, date: state.date, dayKey: state.dayKey, exercises: exercisesOut, anyDone };
-  // cada persona escribe solo su archivo, así no choca con los guardados de los demás
-  const person = state.person;
-  const path = logsPath(person);
-  const message = `Actualiza sesión de ${person} — ${state.date} (${state.dayKey})`;
-  const myLogs = [...state.logs.filter(l => l.person === person && l.id !== newEntry.id), newEntry];
-  const applyMine = logs => { state.logs = [...state.logs.filter(l => l.person !== person), ...logs]; };
-
-  try {
-    state.shas[person] = await ghWriteFile(path, { logs: myLogs }, state.shas[person], message);
-    applyMine(myLogs);
-    state.statusMsg = "Guardado en GitHub ✓";
-  } catch (err) {
-    if (err.message === "conflict") {
-      // la misma persona guardó desde otro dispositivo justo antes: releer y reintentar una vez
-      try {
-        const fresh = await ghReadFile(path);
-        state.shas[person] = fresh ? fresh.sha : null;
-        const retryLogs = [...((fresh && fresh.data.logs) || []).filter(l => l.id !== newEntry.id), newEntry];
-        state.shas[person] = await ghWriteFile(path, { logs: retryLogs }, state.shas[person], message + " [retry]");
-        applyMine(retryLogs);
-        state.statusMsg = "Guardado en GitHub ✓";
-      } catch (err2) {
-        state.statusMsg = "⚠ No se pudo guardar tras reintentar: " + err2.message;
-      }
-    } else {
-      state.statusMsg = "⚠ No se pudo guardar: " + err.message;
-    }
-  }
-  state.saving = false;
-  render();
-  setTimeout(() => { state.statusMsg = ""; render(); }, 3200);
+  return { id: entryId(), person: state.person, date: state.date, dayKey: state.dayKey, exercises: exercisesOut, anyDone };
 }
 
+// Apunta en el teléfono la sesión que se está capturando (mismo día/fecha que se ve en pantalla).
+function queueCurrentEntry() {
+  if (!state.hasLoaded || !state.person) return;
+  const entry = buildEntry();
+  const p = readPending(); p[entry.id] = entry; writePending(p);
+  state.logs = [...state.logs.filter(l => l.id !== entry.id), entry];
+}
+
+function setSaveState(s, errMsg) {
+  state.saveState = s;
+  if (s === "error") state.saveError = errMsg || state.saveError;
+  else state.saveError = "";
+  paintSaveState();
+}
+function saveLabel() {
+  switch (state.saveState) {
+    case "pending": return "Sin guardar…";
+    case "saving": return "Guardando…";
+    case "error": return state.saveError && /token/i.test(state.saveError) ? "No se guardó · token" : "No se guardó · reintentando";
+    default: return "Guardado";
+  }
+}
+// Actualiza solo el indicador y el aviso: nunca redibuja la pantalla, así no se cierra el teclado.
+function paintSaveState() {
+  const pill = document.getElementById("savePill");
+  if (pill) { pill.className = "save-pill " + state.saveState; pill.textContent = saveLabel(); }
+  const slot = document.getElementById("saveBanner");
+  if (slot) slot.innerHTML = renderSaveBanner();
+}
+function renderSaveBanner() {
+  if (state.saveState !== "error") return "";
+  const needsToken = !getToken() || state.tokenInvalid;
+  return `<div class="banner error">
+    <div style="flex:1;min-width:0;"><b>No se ha guardado.</b> <span class="muted">${escapeHtml(state.saveError || "")} Lo capturado sigue a salvo en este teléfono.</span></div>
+    ${needsToken && !(HARDCODED_TOKEN && HARDCODED_TOKEN.trim())
+      ? `<button class="btn btn-primary" onclick="saveTokenPrompt()">🔑 Token</button>`
+      : `<button class="btn btn-ghost" onclick="flushSaves()">Reintentar</button>`}
+  </div>`;
+}
+
+let saveTimer = null, saveRun = null, saveAgain = false, retryTimer = null, retryDelay = 3000;
+
 function scheduleAutosave() {
+  queueCurrentEntry();
+  if (state.saveState !== "error") setSaveState("pending");
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(persist, 500);
+  saveTimer = setTimeout(flushSaves, 700);
+}
+
+// Sube todo lo pendiente; si ya hay una subida en curso, espera y vuelve a pasar al terminar.
+function flushSaves() {
+  clearTimeout(saveTimer);
+  if (!state.hasLoaded || !state.person) return Promise.resolve();
+  if (saveRun) { saveAgain = true; return saveRun; }
+  saveRun = (async () => {
+    try {
+      do { saveAgain = false; await pushPending(); } while (saveAgain && state.saveState !== "error");
+    } finally { saveRun = null; }
+  })();
+  return saveRun;
+}
+
+async function pushPending() {
+  const person = state.person;
+  const mine = pendingFor(person);
+  if (!mine.length) { if (state.saveState !== "error") setSaveState("saved"); return; }
+  clearTimeout(retryTimer);
+  setSaveState("saving");
+  const ids = new Set(mine.map(e => e.id));
+  const withMine = base => [...base.filter(l => !ids.has(l.id)), ...mine];
+  const path = logsPath(person);
+  const message = mine.length === 1
+    ? `Actualiza sesión de ${person} — ${mine[0].date} (${mine[0].dayKey})`
+    : `Actualiza ${mine.length} sesiones de ${person}`;
+  try {
+    let myLogs = withMine(state.logs.filter(l => l.person === person));
+    try {
+      state.shas[person] = await ghWriteFile(path, { logs: myLogs }, state.shas[person], message);
+    } catch (err) {
+      if (err.message !== "conflict") throw err;
+      // la misma persona guardó desde otro dispositivo: releer su archivo y reintentar
+      const fresh = await ghReadFile(path);
+      state.shas[person] = fresh ? fresh.sha : null;
+      myLogs = withMine((fresh && fresh.data.logs) || []);
+      state.shas[person] = await ghWriteFile(path, { logs: myLogs }, state.shas[person], message + " [retry]");
+    }
+    // quitar de pendientes solo lo que no cambió mientras subía
+    const now = readPending();
+    mine.forEach(e => { if (now[e.id] && JSON.stringify(now[e.id]) === JSON.stringify(e)) delete now[e.id]; });
+    writePending(now);
+    state.logs = overlayPending([...state.logs.filter(l => l.person !== person), ...myLogs]);
+    retryDelay = 3000;
+    setSaveState(pendingFor(person).length ? "pending" : "saved");
+    if (pendingFor(person).length) saveAgain = true;
+  } catch (err) {
+    console.error(err);
+    const msg = err instanceof TypeError ? "Sin conexión." : err.message;
+    setSaveState("error", msg);
+    if (getToken() && !state.tokenInvalid) {
+      retryTimer = setTimeout(flushSaves, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 60000);
+    }
+  }
 }
 
 /* =========================================================================
@@ -522,10 +778,13 @@ function handleLogin(ev) {
     render();
   }
 }
-function handleLogout(){ state.authed = false; state.person = null; localStorage.removeItem("gym_user"); render(); }
+async function handleLogout(){
+  await flushSaves(); // lo que no alcance a subir se queda apuntado y se sube la próxima vez que esa persona entre
+  state.authed = false; state.person = null; state.hasLoaded = false; localStorage.removeItem("gym_user"); render();
+}
 function selectDay(d){ state.dayKey = d; rebuildDraft(); render(); }
 function selectSection(s){ state.section = s; render(); }
-function changeDate(v){ state.date = v; rebuildDraft(); render(); }
+function changeDate(v){ state.date = v; state.dayKey = recommendedDayFor(state.person, v); rebuildDraft(); render(); }
 
 function toggleDone(exId) {
   const dayExercises = (state.routine[state.dayKey] || []);
@@ -639,16 +898,18 @@ function removeExercise(exId) {
   render();
 }
 async function saveRoutineNow() {
-  state.saving = true; render();
+  // confirma lo que esté a medio escribir en el campo activo (onchange) antes de armar el guardado
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  toast("Guardando rutina…");
   try {
     // el ranking del remoto se conserva, salvo que haya cambios locales sin guardar
     await writeShared("Actualiza rutina", fresh => { if (!state.rankingDirty) state.ranking = normalizeRanking(fresh.ranking); });
-    state.statusMsg = "Rutina actualizada en GitHub ✓";
+    toast("Rutina actualizada ✓");
   } catch (err) {
-    state.statusMsg = "⚠ No se pudo guardar la rutina: " + err.message;
+    toast("⚠ No se pudo guardar la rutina: " + err.message, 6000);
   }
-  state.saving = false; render();
-  setTimeout(() => { state.statusMsg = ""; render(); }, 3200);
+  rebuildDraft();
+  render();
 }
 
 /* =========================================================================
@@ -669,17 +930,15 @@ function touchRanking() {
 async function saveRanking() {
   if (!state.hasLoaded || !state.rankingDirty) return;
   const version = rankingVersion;
-  state.saving = true; render();
   try {
     // si alguien guardó antes: quedarnos con su rutina y reponer nuestro ranking
     await writeShared("Actualiza ranking", fresh => { state.routine = fresh.routine; });
     if (version === rankingVersion) state.rankingDirty = false;
-    state.statusMsg = "Ranking guardado en GitHub ✓";
+    toast("Ranking guardado ✓");
   } catch (err) {
-    state.statusMsg = "⚠ No se pudo guardar el ranking: " + err.message;
+    toast("⚠ No se pudo guardar el ranking: " + err.message, 6000);
   }
-  state.saving = false; render();
-  setTimeout(() => { state.statusMsg = ""; render(); }, 3200);
+  // sin render(): así no se cierra el teclado si sigues escribiendo nombres
 }
 
 function toggleRankingEdit() { state.rankingEdit = !state.rankingEdit; render(); }
@@ -780,12 +1039,12 @@ function renderRankingSection() {
   const r = state.ranking;
   const head = `
     <div class="between" style="margin-bottom:12px;">
-      <h2 class="font-display" style="margin:0;font-size:28px;">Ranking</h2>
-      <button class="btn btn-ghost" onclick="toggleRankingEdit()">${state.rankingEdit ? "✓ Listo" : "⚙ Catálogos"}</button>
+      <h2 class="page-title">Ranking</h2>
+      <button class="btn btn-ghost" onclick="toggleRankingEdit()">${state.rankingEdit ? "Listo" : "Catálogos"}</button>
     </div>`;
   if (state.rankingEdit) return head + renderRankingCatalogs();
   if (r.categories.length === 0) {
-    return head + `<div class="card"><p class="muted" style="margin:0;">Aún no hay categorías. Toca <b>⚙ Catálogos</b> para crear categorías y nombres.</p></div>`;
+    return head + `<div class="card"><p class="muted" style="margin:0;">Aún no hay categorías. Toca <b>Catálogos</b> para crear categorías y nombres.</p></div>`;
   }
   const medals = ["🥇", "🥈", "🥉"];
   return head + r.categories.map(cat => {
@@ -828,7 +1087,7 @@ function renderRankingCatalogs() {
         ${r[kind].map(it => `
         <div class="row" style="margin-bottom:8px;">
           <input type="text" id="ren-${it.id}" data-keepdraft value="${escapeHtml(it.name)}" style="flex:1;min-width:0;" onchange="renameCatalogItem('${kind}','${it.id}',this.value)" />
-          <button class="btn btn-ghost" onclick="deleteCatalogItem('${kind}','${it.id}')" style="color:#F87171;">🗑</button>
+          <button class="icon-btn" onclick="deleteCatalogItem('${kind}','${it.id}')" style="color:var(--red);" aria-label="Eliminar">🗑</button>
         </div>`).join("")}
         <div class="row">
           <input type="text" id="${inputId}" data-keepdraft placeholder="${placeholder}" style="flex:1;min-width:0;" onkeydown="if(event.key==='Enter'){addCatalogItem('${kind}');}" />
@@ -842,7 +1101,14 @@ function renderRankingCatalogs() {
 
 function saveTokenPrompt() {
   const t = prompt("Pega tu GitHub Personal Access Token (con permiso de escritura sobre este repo).\\nSe guarda solo en este navegador, nunca se sube al repo.");
-  if (t) { localStorage.setItem("gh_token", t.trim()); state.statusMsg = "Token guardado en este navegador ✓"; render(); setTimeout(()=>{state.statusMsg="";render();},2500); }
+  if (t) {
+    localStorage.setItem("gh_token", t.trim());
+    state.tokenInvalid = false;
+    toast("Token guardado en este teléfono ✓");
+    if (state.saveState === "error") setSaveState("pending");
+    flushSaves();
+    render();
+  }
 }
 
 /* =========================================================================
@@ -987,6 +1253,8 @@ function render() {
     focusInfo = { id: active.id, start: active.selectionStart, end: active.selectionEnd, value: active.value };
   }
   const scrollY = window.scrollY;
+  document.documentElement.style.setProperty("--person", (state.person && PERSON_COLOR[state.person]) || PERSON_COLOR.Omar);
+  renderPending = false;
 
   if (!state.authed) { app.innerHTML = renderLogin(); attachLoginEvents(); return; }
   if (!state.loading && !state.routine) { app.innerHTML = renderLoadError(); attachLoadErrorEvents(); return; }
@@ -1014,11 +1282,11 @@ function renderLoading() {
 }
 
 function renderLoadError() {
-  return `<div id="loadingScreen"><div style="max-width:340px;padding:24px;text-align:center;">
-    <p style="font-weight:600;margin-bottom:8px;">No se pudieron cargar los datos</p>
-    <p class="muted" style="margin-bottom:16px;word-break:break-word;">${escapeHtml(state.loadError || "Error desconocido")}</p>
-    <button id="retryLoadBtn" style="padding:10px 18px;margin:4px;">Reintentar</button>
-    <button id="tokenLoadBtn" style="padding:10px 18px;margin:4px;">🔑 Cambiar token</button>
+  return `<div id="loadingScreen"><div class="card" style="max-width:340px;padding:24px;text-align:center;">
+    <p style="font-weight:700;margin:0 0 8px;font-size:17px;">No se pudieron cargar los datos</p>
+    <p class="muted" style="margin:0 0 18px;word-break:break-word;">${escapeHtml(state.loadError || "Error desconocido")}</p>
+    <button id="retryLoadBtn" class="btn btn-primary btn-block" style="margin-bottom:8px;">Reintentar</button>
+    <button id="tokenLoadBtn" class="btn btn-ghost btn-block">🔑 Cambiar token</button>
   </div></div>`;
 }
 
@@ -1031,14 +1299,14 @@ function renderLogin() {
   return `
   <div id="loginScreen">
     <form class="loginbox" id="loginForm">
-      <img src="icon-192.png" alt="Gymbros.app" style="width:88px;height:88px;border-radius:22px;display:block;margin:0 auto 12px;box-shadow:0 4px 16px rgba(0,0,0,.4);" />
-      <h1 class="font-display" style="font-size:26px;text-align:center;margin:0;">GYMBROS.APP</h1>
-      <p class="muted" style="text-align:center;margin-top:4px;">Acceso privado</p>
-      <div style="margin-top:16px;">
-        <label>Usuario</label>
-        <input type="text" id="loginUser" style="width:100%;margin-bottom:12px;" autocapitalize="none" />
-        <label>Contraseña</label>
-        <input type="password" id="loginPass" style="width:100%;margin-bottom:12px;" />
+      <img src="icon-192.png?v=3" alt="Gymbros" style="width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 14px;box-shadow:0 10px 24px rgba(0,0,0,.15);" />
+      <h1 class="font-display" style="font-size:28px;text-align:center;margin:0;">Gymbros</h1>
+      <p class="muted" style="text-align:center;margin:4px 0 0;">Acceso privado</p>
+      <div style="margin-top:22px;">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" style="width:100%;margin-bottom:14px;" autocapitalize="none" autocomplete="username" />
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" style="width:100%;margin-bottom:16px;" autocomplete="current-password" />
         ${state.loginError ? `<div class="err">${escapeHtml(state.loginError)}</div>` : ""}
         <button type="submit" class="btn btn-primary btn-block">Entrar</button>
       </div>
@@ -1050,61 +1318,120 @@ function attachLoginEvents() {
   if (f) f.addEventListener("submit", handleLogin);
 }
 
+const ICON_REFRESH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`;
+const ICON_LOGOUT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>`;
+
+function legendHtml() {
+  return `<div class="legend">${PEOPLE.map(p => `<div class="row"><span class="dot" style="width:8px;height:8px;background:${PERSON_COLOR[p]}"></span><span class="muted">${p}</span></div>`).join("")}</div>`;
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+// Datos solo para mostrar en la tarjeta de inicio: días entrenados de la persona.
+function computePersonStats(person) {
+  const since = new Date(); since.setDate(since.getDate() - 29);
+  const sinceISO = new Date(since.getTime() - since.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const weekKey = getISOWeekKey(todayISO());
+  const mine = state.logs.filter(l => l.person === person && l.anyDone);
+  return {
+    days30: new Set(mine.filter(l => l.date >= sinceISO).map(l => l.date)).size,
+    daysWeek: new Set(mine.filter(l => getISOWeekKey(l.date) === weekKey).map(l => l.date)).size,
+  };
+}
+
 function renderMain() {
   const dayExercises = state.routine[state.dayKey] || [];
   const weekly = computeWeeklyChart();
   const streaks = computeStreaks();
   const calCells = computeCalendarCells();
   const maxWeekly = Math.max(1, ...weekly.flatMap(r => PEOPLE.map(p => r[p])));
+  const doneCount = dayExercises.filter(ex => state.draft[ex.id]?.done).length;
+  const donePct = dayExercises.length ? Math.round((doneCount / dayExercises.length) * 100) : 0;
 
+  const myStats = computePersonStats(state.person);
+  const recDay = recommendedDayFor(state.person, state.date);
   const operativaHtml = `
     <div class="card">
-      <div class="row" style="margin-bottom:10px;">
-        <span>📅</span>
-        <input type="date" class="mono" value="${state.date}" onchange="changeDate(this.value)" style="background:transparent;border:none;color:var(--text);font-size:14px;" />
+      <p class="eyebrow">Progreso de hoy</p>
+      <div class="between" style="align-items:flex-end;margin-bottom:10px;">
+        <div><div class="muted" style="font-size:12px;margin-bottom:4px;">Progreso</div><div class="bignum mono">${donePct}%</div></div>
+        <div class="muted">Ejercicios: <b class="mono" style="color:var(--text);">${doneCount}/${dayExercises.length}</b></div>
       </div>
-      <div class="day-scroll">
-        ${DAY_ORDER.map(d => `<button class="day-chip ${state.dayKey === d ? "active" : ""}" onclick="selectDay('${d}')"><span class="day-icon">${DAY_META[d].icon}</span>${DAY_META[d].label}</button>`).join("")}
+      <div class="track"><div style="width:${donePct}%;"></div></div>
+      <div class="divider"></div>
+      <p class="eyebrow">Últimos 30 días</p>
+      <div class="stats3">
+        <div><div class="stat-circle mono">${myStats.days30}</div><div class="stat-cap">Días<br>entrenados</div></div>
+        <div><div class="stat-circle mono">${streaks[state.person] || 0}</div><div class="stat-cap">Semanas<br>seguidas</div></div>
+        <div><div class="stat-circle mono">${myStats.daysWeek}</div><div class="stat-cap">Días esta<br>semana</div></div>
       </div>
-      <p class="muted" style="margin-top:8px;margin-bottom:0;">${DAY_META[state.dayKey].sub}</p>
     </div>
 
-    <div class="card" style="padding:4px 16px;">
-      ${dayExercises.length === 0 ? `<p class="muted">Sin ejercicios para este día.</p>` : dayExercises.map(ex => {
+    <div class="card">
+      <div class="date-row">
+        <h2 class="section-title step-label" style="margin:0;"><span class="step-num">1</span>Elige tu rutina</h2>
+        <input type="date" class="date-input mono" value="${state.date}" onchange="changeDate(this.value)" />
+      </div>
+      <div class="rgrid">
+        ${DAY_ORDER.map(d => {
+          const n = (state.routine[d] || []).length;
+          const isRec = d === recDay, isActive = state.dayKey === d;
+          const doneThatDay = state.logs.some(l => l.person === state.person && l.date === state.date && l.dayKey === d && l.anyDone);
+          const corner = isRec ? `<span class="r-badge">${state.date === todayISO() ? "Hoy" : "Toca"}</span>` : (doneThatDay ? `<span class="r-done">✓</span>` : "");
+          const meta = `${n} ${n === 1 ? "ejercicio" : "ejercicios"}`;
+          return d === "cardio"
+            ? `<button class="rcard wide ${isActive ? "active" : ""} ${isRec ? "rec" : ""}" onclick="selectDay('${d}')">${corner}<span class="r-icon">${DAY_META[d].icon}</span><span class="r-text"><span class="r-name">${DAY_META[d].label}</span><span class="r-meta">${meta}</span></span></button>`
+            : `<button class="rcard ${isActive ? "active" : ""} ${isRec ? "rec" : ""}" onclick="selectDay('${d}')">${corner}<span class="r-icon">${DAY_META[d].icon}</span><span class="r-name">${DAY_META[d].label}</span><span class="r-meta">${meta}</span></button>`;
+        }).join("")}
+      </div>
+      <p class="day-sub">${state.dayKey === recDay ? (state.date === todayISO() ? "Recomendada para hoy. " : "Recomendada para ese día. ") : ""}${DAY_META[state.dayKey].sub}</p>
+    </div>
+
+    <div class="exlist">
+      <div class="exlist-head">
+        <p class="eyebrow step-label" style="margin:0 0 4px;"><span class="step-num">2</span>Ejercicios</p>
+        <h2>${DAY_META[state.dayKey].label}</h2>
+      </div>
+      ${dayExercises.length === 0 ? `<div class="excard"><p class="muted" style="margin:0;">Sin ejercicios para este día.</p></div>` : dayExercises.map(ex => {
         const d = state.draft[ex.id] || { weight: "", done: false };
+        const prev = previousExerciseEntry(ex.name);
         return `
-        <div class="exrow">
-          <button class="check ${d.done ? "done" : ""}" onclick="toggleDone('${ex.id}')">${d.done ? "✓" : ""}</button>
-          <div style="flex:1;min-width:0;cursor:pointer;" data-exname="${escapeHtml(ex.name)}" onclick="openExerciseProgress(this.dataset.exname)">
-            <div class="exname">${escapeHtml(ex.name)} <span class="muted" style="font-weight:400;">›</span></div>
-            <div class="exsub mono">${ex.sets} x ${ex.reps}</div>
+        <div class="excard ${d.done ? "done" : ""}">
+          <div class="exhead">
+            <button class="check ${d.done ? "done" : ""}" onclick="toggleDone('${ex.id}')" aria-label="Marcar como hecho">${d.done ? "✓" : ""}</button>
+            <div class="exinfo" data-exname="${escapeHtml(ex.name)}" onclick="openExerciseProgress(this.dataset.exname)">
+              <div class="exname">${escapeHtml(ex.name)} <span class="chev">›</span></div>
+              <div class="exsub mono">${escapeHtml(ex.sets)} series × ${escapeHtml(ex.reps)} reps</div>
+            </div>
+            <label class="wtbox" for="wt-${ex.id}" style="margin:0;">
+              <input type="text" inputmode="decimal" id="wt-${ex.id}" placeholder="0" class="wtinput mono" value="${escapeHtml(d.weight)}" oninput="updateWeight('${ex.id}', this.value)" autocomplete="off" />
+              <span>kg</span>
+            </label>
           </div>
-          <input type="text" inputmode="decimal" id="wt-${ex.id}" placeholder="kg" class="wtinput mono" value="${escapeHtml(d.weight)}" oninput="updateWeight('${ex.id}', this.value)" />
-          <span class="muted">kg</span>
           <div class="repsrow">
-            <span class="muted">Reps</span>
-            ${Array.from({ length: setCount(ex) }).map((_, i) => `<input type="text" inputmode="numeric" id="rp-${ex.id}-${i}" class="repinput mono" placeholder="${i + 1}" value="${escapeHtml((d.repsDone || [])[i] ?? "")}" oninput="updateReps('${ex.id}', ${i}, this.value)" />`).join("")}
+            <span class="lbl">Reps</span>
+            ${Array.from({ length: setCount(ex) }).map((_, i) => `<input type="text" inputmode="numeric" id="rp-${ex.id}-${i}" class="repinput mono" placeholder="${i + 1}" value="${escapeHtml((d.repsDone || [])[i] ?? "")}" oninput="updateReps('${ex.id}', ${i}, this.value)" autocomplete="off" />`).join("")}
             ${renderRepStatus(ex, d.repsDone)}
-            ${(() => { const prev = previousExerciseEntry(ex.name); return prev ? `<div class="repprev mono">Anterior (${formatShortDate(prev.date)}): ${prev.weight ? escapeHtml(prev.weight) + " kg" : "—"}${prev.repsDone.length ? " · " + prev.repsDone.map(escapeHtml).join("/") : ""}</div>` : ""; })()}
+            ${prev ? `<div class="repprev mono">Anterior · ${formatShortDate(prev.date)}: ${prev.weight ? escapeHtml(prev.weight) + " kg" : "—"}${prev.repsDone.length ? " · " + prev.repsDone.map(escapeHtml).join(" / ") : ""}</div>` : ""}
           </div>
         </div>`;
       }).join("")}
     </div>
 
-    <div class="center" style="height:20px;margin-bottom:20px;">
-      <span class="muted">${state.saving ? "Guardando…" : (state.statusMsg || "Tu progreso se guarda automáticamente")}</span>
-    </div>
-
-    <button class="btn btn-ghost btn-block" onclick="toggleEditMode()" style="margin-bottom:16px;">${state.editMode ? "✕ Cerrar edición de rutina" : "✎ Editar rutina"}</button>
+    <button class="btn btn-ghost btn-block" onclick="toggleEditMode()" style="margin-bottom:14px;">${state.editMode ? "Cerrar edición de rutina" : "Editar rutina"}</button>
 
     ${state.editMode ? renderEditPanel() : ""}
   `;
 
   const indicadoresHtml = `
+    <h2 class="page-title" style="margin:0 0 12px;">Indicadores</h2>
     <div class="card">
-      <h2 class="font-display" style="font-size:20px;margin:0 0 10px;">ASISTENCIA SEMANAL</h2>
-      <div class="row" style="gap:6px 16px;margin-bottom:6px;flex-wrap:wrap;">
-        ${PEOPLE.map(p => `<div class="row"><span>🔥</span><span class="muted">${p}:</span><span class="mono" style="font-weight:700;color:${PERSON_COLOR[p]};">${streaks[p]} ${streaks[p] === 1 ? "semana" : "semanas"}</span></div>`).join("")}
+      <h2 class="section-title">Asistencia semanal</h2>
+      <div class="streaks">
+        ${PEOPLE.map(p => `<div class="streak"><div class="n mono" style="color:${PERSON_COLOR[p]};">${streaks[p]}</div><div class="l">🔥 ${p} · ${streaks[p] === 1 ? "semana" : "semanas"}</div></div>`).join("")}
       </div>
       <div class="bar-wrap">
         ${weekly.map(row => `
@@ -1116,70 +1443,75 @@ function renderMain() {
           </div>
         `).join("")}
       </div>
-      <p class="muted" style="margin-top:6px;margin-bottom:0;">Meta mínima: 1 visita por semana.</p>
+      <p class="muted" style="margin:10px 0 0;">Meta mínima: 1 visita por semana.</p>
     </div>
 
     ${renderYearAttendanceCard()}
 
     <div class="card">
-      <div class="between" style="margin-bottom:10px;">
-        <button class="btn btn-ghost" onclick="goToPrevMonth()">‹</button>
-        <h2 class="font-display" style="font-size:20px;margin:0;">${MONTH_LABELS[state.calendarMonth.month].toUpperCase()} ${state.calendarMonth.year}</h2>
-        <button class="btn btn-ghost" onclick="goToNextMonth()">›</button>
+      <div class="between" style="margin-bottom:12px;">
+        <button class="icon-btn" onclick="goToPrevMonth()" aria-label="Mes anterior">‹</button>
+        <h2 class="section-title" style="margin:0;">${MONTH_LABELS[state.calendarMonth.month]} ${state.calendarMonth.year}</h2>
+        <button class="icon-btn" onclick="goToNextMonth()" aria-label="Mes siguiente">›</button>
       </div>
-      <div class="grid7" style="margin-bottom:4px;">
-        ${WEEKDAY_LABELS.map(w => `<div class="muted" style="text-align:center;font-size:10px;font-weight:700;">${w}</div>`).join("")}
+      <div class="grid7" style="margin-bottom:6px;">
+        ${WEEKDAY_LABELS.map(w => `<div style="text-align:center;font-size:11px;font-weight:700;color:var(--faint);">${w}</div>`).join("")}
       </div>
       <div class="grid7">
         ${calCells.map(cell => {
           if (!cell) return `<div></div>`;
           const isToday = cell.iso === todayISO();
           return `<div class="calcell ${isToday ? "today" : ""}">
-            <span class="mono" style="font-size:11px;">${cell.day}</span>
-            <div class="row" style="gap:2px;">
+            <span class="mono" style="font-size:12px;font-weight:600;${cell.people.length ? "" : "color:var(--muted);"}">${cell.day}</span>
+            <div class="row" style="gap:2px;min-height:6px;">
               ${cell.people.map(p => `<span class="dot" style="background:${PERSON_COLOR[p]}"></span>`).join("")}
             </div>
           </div>`;
         }).join("")}
       </div>
-      <div class="row" style="gap:16px;margin-top:10px;">
-        ${PEOPLE.map(p => `<div class="row" style="gap:6px;"><span class="dot" style="width:8px;height:8px;background:${PERSON_COLOR[p]}"></span><span class="muted">${p}</span></div>`).join("")}
-      </div>
+      ${legendHtml()}
     </div>
 
     ${renderProgressCard()}
   `;
 
   return `
-    <div class="between" style="margin-bottom:20px;">
-      <div class="row">
-        <img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px;flex:none;" />
-        <div>
-          <h1 class="font-display" style="font-size:28px;line-height:1;margin:0;">GYMBROS.APP</h1>
-          <p class="muted" style="margin:4px 0 0;"><span style="color:${PERSON_COLOR[state.person]};font-weight:700;">${escapeHtml(state.person)}</span> · ${state.logs.length === 0 ? "sin historial cargado" : state.logs.length + " sesiones cargadas"}</p>
+    <header class="hero ${state.section === "operativa" ? "" : "compact"}">
+      <div class="hero-top">
+        <div class="hero-brand"><img src="icon-192.png?v=3" alt="" />Gymbros</div>
+        <div class="row">
+          <button class="icon-btn" onclick="refreshData(true)" title="Actualizar datos" aria-label="Actualizar datos">${ICON_REFRESH}</button>
+          ${HARDCODED_TOKEN && HARDCODED_TOKEN.trim() ? "" : `<button class="icon-btn" onclick="saveTokenPrompt()" title="Configurar token de GitHub" aria-label="Token">🔑</button>`}
+          <button class="icon-btn" onclick="handleLogout()" title="Cerrar sesión" aria-label="Cerrar sesión">${ICON_LOGOUT}</button>
         </div>
       </div>
-      <div class="row">
-        ${HARDCODED_TOKEN && HARDCODED_TOKEN.trim() ? "" : `<button class="btn btn-ghost" onclick="saveTokenPrompt()" title="Configurar token de GitHub">🔑</button>`}
-        <button class="btn btn-ghost" onclick="handleLogout()" title="Cerrar sesión">⎋</button>
+      <div class="hero-hello">
+        <p class="eyebrow">${greeting()},</p>
+        <h1>${escapeHtml(state.person)}</h1>
+        <div class="hero-meta"><span id="savePill" class="save-pill ${state.saveState}" onclick="if(state.saveState==='error')flushSaves()">${saveLabel()}</span></div>
       </div>
-    </div>
+    </header>
+
+    <div class="${state.section === "operativa" ? "lift" : "below-hero"}">
+    <div id="updateBanner">${renderUpdateBanner()}</div>
+    <div id="saveBanner">${renderSaveBanner()}</div>
 
     ${state.section === "indicadores" ? indicadoresHtml : state.section === "ranking" ? renderRankingSection() : operativaHtml}
+    </div>
 
     ${state.celebration ? renderCelebration() : ""}
     ${state.progressModalOpen ? renderExerciseModal() : ""}
 
     <nav class="bottom-nav">
-      <button class="nav-item ${state.section === "operativa" ? "active nav-omar" : ""}" onclick="selectSection('operativa')">
+      <button class="nav-item ${state.section === "operativa" ? "active" : ""}" onclick="selectSection('operativa')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="8" width="4" height="8" rx="1"/><rect x="19" y="8" width="4" height="8" rx="1"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
         <span>Operativa</span>
       </button>
-      <button class="nav-item ${state.section === "indicadores" ? "active nav-edson" : ""}" onclick="selectSection('indicadores')">
+      <button class="nav-item ${state.section === "indicadores" ? "active" : ""}" onclick="selectSection('indicadores')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
         <span>Indicadores</span>
       </button>
-      <button class="nav-item ${state.section === "ranking" ? "active nav-omar" : ""}" onclick="selectSection('ranking')">
+      <button class="nav-item ${state.section === "ranking" ? "active" : ""}" onclick="selectSection('ranking')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
         <span>Ranking</span>
       </button>
@@ -1192,21 +1524,19 @@ function renderProgressCard() {
   if (names.length === 0) {
     return `
     <div class="card">
-      <h2 class="font-display" style="font-size:20px;margin:0 0 10px;">PROGRESO POR EJERCICIO</h2>
+      <h2 class="section-title">Progreso por ejercicio</h2>
       <p class="muted progress-empty">Todavía no hay pesos registrados.</p>
     </div>`;
   }
   const selected = names.includes(state.progressExercise) ? state.progressExercise : names[0];
   return `
   <div class="card">
-    <h2 class="font-display" style="font-size:20px;margin:0 0 10px;">PROGRESO POR EJERCICIO</h2>
-    <select onchange="selectProgressExercise(this.value)" style="width:100%;margin-bottom:10px;">
+    <h2 class="section-title">Progreso por ejercicio</h2>
+    <select onchange="selectProgressExercise(this.value)" style="width:100%;margin-bottom:12px;">
       ${names.map(n => `<option value="${escapeHtml(n)}" ${n === selected ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}
     </select>
     ${renderProgressChart(selected)}
-    <div class="row" style="gap:16px;margin-top:10px;">
-      ${PEOPLE.map(p => `<div class="row" style="gap:6px;"><span class="dot" style="width:8px;height:8px;background:${PERSON_COLOR[p]}"></span><span class="muted">${p}</span></div>`).join("")}
-    </div>
+    ${legendHtml()}
   </div>`;
 }
 
@@ -1214,16 +1544,12 @@ function renderYearAttendanceCard() {
   const ya = computeYearAttendance();
   return `
   <div class="card">
-    <h2 class="font-display" style="font-size:20px;margin:0 0 10px;">ASISTENCIA DEL AÑO</h2>
-    <p class="muted" style="margin:0 0 4px;">Días asistidos <span class="mono" style="float:right;font-weight:700;background:linear-gradient(90deg,var(--omar),var(--edson));-webkit-background-clip:text;background-clip:text;color:transparent;">${ya.daysPct}%</span></p>
-    <div style="background:rgba(255,255,255,.08);border-radius:6px;height:10px;overflow:hidden;margin-bottom:4px;">
-      <div style="height:100%;width:${ya.daysPct}%;background:linear-gradient(90deg,var(--omar),var(--edson));"></div>
-    </div>
-    <p class="muted" style="margin:0 0 14px;font-size:12px;">${ya.totalDaysAttended} / ${ya.goalDays} días · meta ${ATTENDANCE_GOAL_DAYS_PER_WEEK} días/semana</p>
-    <p class="muted" style="margin:0 0 4px;">Semanas con ≥1 día <span class="mono" style="float:right;font-weight:700;background:linear-gradient(90deg,var(--omar),var(--edson));-webkit-background-clip:text;background-clip:text;color:transparent;">${ya.weeksPct}%</span></p>
-    <div style="background:rgba(255,255,255,.08);border-radius:6px;height:10px;overflow:hidden;margin-bottom:4px;">
-      <div style="height:100%;width:${ya.weeksPct}%;background:linear-gradient(90deg,var(--omar),var(--edson));"></div>
-    </div>
+    <h2 class="section-title">Asistencia del año</h2>
+    <p class="stat-line"><span>Días asistidos</span><b class="mono">${ya.daysPct}%</b></p>
+    <div class="track" style="margin-bottom:6px;"><div style="width:${ya.daysPct}%;background:linear-gradient(90deg,var(--omar),var(--edson));"></div></div>
+    <p class="muted" style="margin:0 0 16px;font-size:12px;">${ya.totalDaysAttended} / ${ya.goalDays} días · meta ${ATTENDANCE_GOAL_DAYS_PER_WEEK} días/semana</p>
+    <p class="stat-line"><span>Semanas con ≥1 día</span><b class="mono">${ya.weeksPct}%</b></p>
+    <div class="track" style="margin-bottom:6px;"><div style="width:${ya.weeksPct}%;background:linear-gradient(90deg,var(--omar),var(--edson));"></div></div>
     <p class="muted" style="margin:0;font-size:12px;">${ya.totalWeeksAttended} / ${ya.weeksElapsed} semanas</p>
   </div>`;
 }
@@ -1252,11 +1578,11 @@ function renderProgressChart(name) {
     const pts = data[p];
     if (!pts.length) return "";
     const dAttr = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${xFor(pt.date).toFixed(1)},${yFor(pt.weight).toFixed(1)}`).join(" ");
-    const line = pts.length > 1 ? `<path d="${dAttr}" fill="none" stroke="${PERSON_COLOR[p]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : "";
+    const line = pts.length > 1 ? `<path d="${dAttr}" fill="none" stroke="${PERSON_COLOR[p]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : "";
     const dots = pts.map(pt => {
       const isSelected = tt && tt.person === p && tt.date === pt.date;
       const r = isSelected ? 5.5 : 3.5;
-      return `<circle cx="${xFor(pt.date).toFixed(1)}" cy="${yFor(pt.weight).toFixed(1)}" r="${r}" fill="${PERSON_COLOR[p]}" stroke="${isSelected ? "#fff" : "#1B1B1D"}" stroke-width="${isSelected ? 2 : 1}" style="cursor:pointer;" onclick="event.stopPropagation();selectChartPoint('${p}','${pt.date}',${pt.weight})"><title>${p} · ${formatShortDate(pt.date)} · ${pt.weight} kg</title></circle>`;
+      return `<circle cx="${xFor(pt.date).toFixed(1)}" cy="${yFor(pt.weight).toFixed(1)}" r="${r}" fill="${PERSON_COLOR[p]}" stroke="${isSelected ? "#141416" : "#fff"}" stroke-width="${isSelected ? 2 : 1}" style="cursor:pointer;" onclick="event.stopPropagation();selectChartPoint('${p}','${pt.date}',${pt.weight})"><title>${p} · ${formatShortDate(pt.date)} · ${pt.weight} kg</title></circle>`;
     }).join("");
     return line + dots;
   }).join("");
@@ -1267,12 +1593,13 @@ function renderProgressChart(name) {
 
   return `
   <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#333335" stroke-width="1"/>
-    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#333335" stroke-width="1"/>
-    <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#8A8A8D">${maxW}</text>
-    <text x="${padL - 6}" y="${H - padB}" text-anchor="end" font-size="9" fill="#8A8A8D">0</text>
-    <text x="${padL}" y="${H - 6}" text-anchor="start" font-size="9" fill="#8A8A8D">${formatShortDate(minDate)}</text>
-    <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="9" fill="#8A8A8D">${formatShortDate(maxDate)}</text>
+    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(20,20,22,.08)" stroke-width="1" stroke-dasharray="3 4"/>
+    <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="rgba(20,20,22,.08)" stroke-width="1" stroke-dasharray="3 4"/>
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(20,20,22,.16)" stroke-width="1"/>
+    <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#8A8A92">${maxW}</text>
+    <text x="${padL - 6}" y="${H - padB}" text-anchor="end" font-size="10" fill="#8A8A92">0</text>
+    <text x="${padL}" y="${H - 6}" text-anchor="start" font-size="10" fill="#8A8A92">${formatShortDate(minDate)}</text>
+    <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8A8A92">${formatShortDate(maxDate)}</text>
     ${seriesSvg}
   </svg>
   ${tooltipHtml}`;
@@ -1282,39 +1609,39 @@ function renderEditPanel() {
   const list = state.routine[state.editDay] || [];
   return `
   <div class="card">
-    <div class="grid4" style="margin-bottom:12px;grid-template-columns:repeat(${DAY_ORDER.length},1fr);">
+    <h2 class="section-title">Editar rutina</h2>
+    <div class="grid4" style="margin-bottom:14px;grid-template-columns:repeat(${DAY_ORDER.length},1fr);">
       ${DAY_ORDER.map(d => `<button class="pill ${state.editDay === d ? "active" : ""}" onclick="selectEditDay('${d}')">${DAY_META[d].label}</button>`).join("")}
     </div>
     ${list.map(ex => `
       <div class="row" style="margin-bottom:8px;">
         <input type="text" value="${escapeHtml(ex.name)}" style="flex:1;min-width:0;" onchange="editExerciseField('${ex.id}','name',this.value)" />
-        <input type="text" value="${escapeHtml(ex.sets)}" style="width:44px;text-align:center;" onchange="editExerciseField('${ex.id}','sets',this.value)" />
+        <input type="text" inputmode="numeric" value="${escapeHtml(ex.sets)}" style="width:46px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','sets',this.value)" />
         <span class="muted">x</span>
-        <input type="text" value="${escapeHtml(ex.reps)}" style="width:56px;text-align:center;" onchange="editExerciseField('${ex.id}','reps',this.value)" />
-        <button class="btn btn-ghost" onclick="removeExercise('${ex.id}')" style="color:#F87171;">🗑</button>
+        <input type="text" value="${escapeHtml(ex.reps)}" style="width:62px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','reps',this.value)" />
+        <button class="icon-btn" onclick="removeExercise('${ex.id}')" style="color:var(--red);" aria-label="Quitar ejercicio">🗑</button>
       </div>
     `).join("")}
     <button class="btn btn-ghost btn-block" onclick="addExercise()" style="border-style:dashed;margin-bottom:12px;">+ Agregar ejercicio</button>
-    <button class="btn btn-primary btn-block" onclick="saveRoutineNow()" style="background:var(--edson);">Guardar cambios de rutina</button>
+    <button class="btn btn-primary btn-block" onclick="saveRoutineNow()">Guardar cambios de rutina</button>
   </div>`;
 }
 
 function renderExerciseModal() {
   const name = state.progressExercise;
   return `
-  <div id="exercise-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;" onclick="closeExerciseProgress()">
-    <div class="card" style="max-width:480px;width:100%;max-height:85vh;overflow-y:auto;" onclick="event.stopPropagation()">
-      <h2 class="font-display" style="font-size:20px;margin:0 0 10px;">${escapeHtml(name)}</h2>
+  <div id="exercise-modal" class="modal-back" onclick="closeExerciseProgress()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <h2 class="section-title" style="font-size:20px;">${escapeHtml(name)}</h2>
       ${renderProgressChart(name)}
-      <div class="row" style="gap:16px;margin-top:10px;">
-        ${PEOPLE.map(p => `<div class="row" style="gap:6px;"><span class="dot" style="width:8px;height:8px;background:${PERSON_COLOR[p]}"></span><span class="muted">${p}</span></div>`).join("")}
-      </div>
-      <div class="row" style="margin-top:16px;gap:8px;">
+      ${legendHtml()}
+      <div class="row" style="margin-top:18px;gap:8px;">
         <button class="btn btn-ghost" style="flex:1;" onclick="closeExerciseProgress()">Cerrar</button>
-        <a href="${getYoutubeSearchUrl(name)}" target="_blank" rel="noopener noreferrer" title="Ver cómo se hace en YouTube" style="flex:none;width:38px;height:38px;border-radius:10px;background:#FF0000;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;">
+        <a href="${getYoutubeSearchUrl(name)}" target="_blank" rel="noopener noreferrer" title="Ver cómo se hace en YouTube" style="flex:none;width:46px;height:46px;border-radius:14px;background:#FF0000;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </a>
-        <a href="${getTiktokUrl(name)}" target="_blank" rel="noopener noreferrer" title="Ver video de ejemplo en TikTok" style="flex:none;width:38px;height:38px;border-radius:10px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;">
+        <a href="${getTiktokUrl(name)}" target="_blank" rel="noopener noreferrer" title="Ver video de ejemplo en TikTok" style="flex:none;width:46px;height:46px;border-radius:14px;background:#000;border:1px solid var(--line-2);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16.6 5.82a4.28 4.28 0 0 1-3.14-3.06h-3.14v13.6a2.6 2.6 0 1 1-1.84-2.49v-3.2a5.8 5.8 0 1 0 5.02 5.75V9.4a7.4 7.4 0 0 0 4.6 1.6V7.86a4.28 4.28 0 0 1-1.5-2.04z"/></svg>
         </a>
       </div>
@@ -1329,14 +1656,87 @@ function renderCelebration() {
     ${c.confetti.map(p => `<span class="confetti-piece" style="left:${p.left}%;background:${p.color};animation:confetti-fall ${p.duration}s ease-in ${p.delay}s forwards;transform:rotate(${p.rotate}deg);"></span>`).join("")}
     <div class="celeb-card" onclick="event.stopPropagation()">
       <div class="lockicon" style="font-size:26px;">🎉</div>
-      <p class="font-display" style="font-size:24px;margin:8px 0;">¡RUTINA COMPLETA!</p>
-      <p style="font-size:14px;color:#D4D4D4;">${escapeHtml(c.phrase)}</p>
-      <button class="btn btn-ghost" style="margin-top:16px;" onclick="closeCelebration()">Cerrar</button>
+      <p class="font-display" style="font-size:26px;margin:8px 0;">¡Rutina completa!</p>
+      <p style="font-size:15px;color:var(--muted);margin:0;">${escapeHtml(c.phrase)}</p>
+      <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="closeCelebration()">Cerrar</button>
     </div>
   </div>`;
 }
 
 function attachMainEvents() { /* todos los handlers están inline vía onclick/oninput/onchange */ }
+
+/* =========================================================================
+   AVISOS, REDIBUJO SEGURO Y ACTUALIZACIONES
+   ========================================================================= */
+// Aviso flotante fuera de #app: mostrarlo no redibuja la pantalla ni quita el teclado.
+let toastTimer = null;
+function toast(msg, ms) {
+  let el = document.getElementById("toast");
+  if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.style.display = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, ms || 2600);
+}
+
+// ¿Hay un campo con el teclado abierto? Entonces no se redibuja (se perdería el cursor).
+function isTyping() {
+  const a = document.activeElement;
+  return !!(a && document.getElementById("app").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+let renderPending = false;
+function renderWhenIdle() {
+  if (isTyping()) { renderPending = true; return; }
+  renderPending = false;
+  render();
+}
+// al salir del campo se aplica lo que quedó pendiente de pintar (datos nuevos de los demás, etc.)
+document.addEventListener("focusout", () => {
+  setTimeout(() => { if (renderPending && !isTyping()) renderWhenIdle(); }, 0);
+});
+
+// Versión nueva: compara APP_VERSION con la que está publicada en GitHub Pages.
+async function checkForUpdate() {
+  if (LOCAL_MODE) return;
+  try {
+    const res = await fetch(`index.html?check=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const m = (await res.text()).match(/const APP_VERSION\s*=\s*"([^"]+)"/);
+    if (!m || m[1] === APP_VERSION) return;
+    state.updateAvailable = m[1];
+    const tried = sessionStorage.getItem("gym_update_tried") === m[1];
+    // sin captura a medias: se actualiza solo; si estás escribiendo o hay algo sin subir, se avisa
+    if (!tried && !isTyping() && !pendingFor(state.person || "").length) applyUpdate();
+    else paintUpdateBanner();
+  } catch (e) { /* sin señal: se revisa la próxima vez */ }
+}
+async function applyUpdate() {
+  await flushSaves();
+  sessionStorage.setItem("gym_update_tried", state.updateAvailable || "");
+  // URL distinta = el teléfono no puede usar la copia vieja que tenía guardada
+  location.replace(`./index.html?v=${encodeURIComponent(state.updateAvailable || Date.now())}`);
+}
+function renderUpdateBanner() {
+  if (!state.updateAvailable) return "";
+  return `<div class="banner update">
+    <div style="flex:1;min-width:0;"><b>Hay una versión nueva.</b> <span class="muted">Lo que capturaste se guarda antes de actualizar.</span></div>
+    <button class="btn btn-primary" onclick="applyUpdate()">Actualizar</button>
+  </div>`;
+}
+function paintUpdateBanner() {
+  const slot = document.getElementById("updateBanner");
+  if (slot) slot.innerHTML = renderUpdateBanner();
+}
+
+// Al mandar la app al fondo se sube lo pendiente; al volver se revisa si hay versión nueva
+// y se releen los datos para ver lo que guardaron los demás.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { flushSaves(); return; }
+  checkForUpdate();
+  if (Date.now() - lastRefresh > 20000) refreshData();
+});
+window.addEventListener("pagehide", () => { flushSaves(); });
+window.addEventListener("online", () => { if (state.saveState === "error" || pendingFor(state.person || "").length) flushSaves(); });
 
 /* =========================================================================
    ARRANQUE
@@ -1352,6 +1752,7 @@ if (savedUser && Object.prototype.hasOwnProperty.call(USERS, savedUser)) {
 } else {
   render();
 }
+checkForUpdate();
 </script>
 </body>
 </html>

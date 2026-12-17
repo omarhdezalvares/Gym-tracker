@@ -1,4 +1,4 @@
-# Bitácora de Gym — Omar, Edson & Edgar
+# Bitácora de Gym (Gymbros) — Omar, Edson & Edgar
 
 Versión para GitHub Pages: un solo archivo `index.html` (front) + `data.json` y `logs/*.json` (almacenamiento), en la misma carpeta del repo.
 
@@ -36,6 +36,14 @@ Con el token embebido en `index.html`, **cualquiera que vea el código fuente de
 
 Si más adelante prefieres quitar el token del código fuente, deja `HARDCODED_TOKEN = ""` y cada quien puede pegar el suyo con el botón 🔑 (sigue funcionando como respaldo, guardado solo en su navegador).
 
+
+## Guardado confiable y actualizaciones
+
+- **Cada cambio se apunta primero en el teléfono** (localStorage, clave `gym_pending_v1`) y luego se sube a GitHub. Si no hay señal, se cierra la app o falla el token, lo capturado no se pierde: el encabezado muestra *Sin guardar / Guardando… / Guardado* y, si falla, un aviso rojo con **Reintentar** (o 🔑 si falta el token). Se reintenta solo, al volver la señal y al abrir la app.
+- **Los guardados van de uno en uno**, así ya no chocan entre sí aunque escribas rápido o cambies de día.
+- **Escribir ya no pierde el cursor**: guardar solo actualiza el indicador del encabezado, ya no vuelve a dibujar toda la pantalla.
+- **Al volver a la app** (o con el botón ↻) se releen los datos para ver lo que guardaron los demás.
+- **Actualizaciones de la app**: al abrirla o volver a ella, compara su `APP_VERSION` con la publicada. Si cambió, se recarga sola; si estás escribiendo o hay algo sin subir, muestra *Hay una versión nueva · Actualizar*. **Cada vez que cambies `index.html`, sube `APP_VERSION`** (al inicio del `<script>`); si no, los teléfonos no se enteran del cambio.
 
 ## ⚠️ Cosas a tener en cuenta
 
