@@ -4207,7 +4207,7 @@
         {
           "exId": "g8",
           "name": "Hip thrust",
-          "weight": "22.5",
+          "weight": "",
           "done": false,
           "repsDone": [],
           "target": "4 x 8-12"
