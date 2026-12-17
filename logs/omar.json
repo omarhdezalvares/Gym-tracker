@@ -4273,7 +4273,7 @@
           "exId": "g2",
           "name": "Extensión de cuádriceps",
           "weight": "",
-          "done": true,
+          "done": false,
           "repsDone": [],
           "target": "3 x 12-15"
         },
@@ -4326,7 +4326,7 @@
           "target": "3 x 12"
         }
       ],
-      "anyDone": true
+      "anyDone": false
     }
   ]
 }
