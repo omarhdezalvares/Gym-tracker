@@ -289,7 +289,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-11";
+const APP_VERSION = "2026.12.17-12";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -1936,9 +1936,6 @@ function renderMain() {
       </div>
     </div>
 
-    ${renderYearReviewCard()}
-
-    ${renderBrosWeekCard()}
 
     <div class="card">
       <div class="date-row">
@@ -2002,6 +1999,8 @@ function renderMain() {
   const indicadoresHtml = `
     <h2 class="page-title" style="margin:0 0 12px;">Indicadores</h2>
     ${renderYearReviewCard()}
+
+    ${renderBrosWeekCard()}
     <div class="card">
       <h2 class="section-title">Asistencia semanal</h2>
       <div class="streaks">
@@ -2320,7 +2319,7 @@ function renderCelebration() {
    ANÁLISIS DEL AÑO 2026 (temporal)
    Lo escribió Claude con los datos al 17 dic 2026. Se ve hasta el 31 ene 2027;
    después de esa fecha la tarjeta desaparece sola. Para quitarlo antes, borra
-   este bloque y las dos llamadas a renderYearReviewCard().
+   este bloque y la llamada a renderYearReviewCard() en Indicadores.
    ========================================================================= */
 const YEAR_REVIEW_UNTIL = "2027-01-31";
 const YEAR_REVIEW = {
