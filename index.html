@@ -206,6 +206,17 @@
   .barlabel{font-size:10px;color:var(--faint);margin-top:6px;}
   .stat-line{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:14px;color:var(--muted);}
   .stat-line b{font-size:22px;color:var(--text);font-weight:700;letter-spacing:-.02em;}
+  .top-row{display:flex;align-items:center;gap:12px;padding:10px 0;}
+  .top-row + .top-row{border-top:1px solid var(--surface-3);}
+  .top-rank{width:30px;height:30px;flex:none;border-radius:999px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
+  .top-rank.first{background:var(--accent);color:var(--accent-ink);}
+  .top-body{flex:1;min-width:0;}
+  .top-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .top-bar{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--surface-2);margin-top:6px;}
+  .top-split{font-size:11.5px;color:var(--muted);margin-top:4px;}
+  .top-count{text-align:right;flex:none;}
+  .top-count b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;}
+  .top-count span{font-size:11px;color:var(--muted);}
 
   /* Login y carga */
   #loginScreen,#loadingScreen{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top, 0px);}
@@ -244,7 +255,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-4";
+const APP_VERSION = "2026.12.17-5";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -1448,6 +1459,8 @@ function renderMain() {
 
     ${renderYearAttendanceCard()}
 
+    ${renderTopExercisesCard()}
+
     <div class="card">
       <div class="between" style="margin-bottom:12px;">
         <button class="icon-btn" onclick="goToPrevMonth()" aria-label="Mes anterior">‹</button>
@@ -1537,6 +1550,70 @@ function renderProgressCard() {
     </select>
     ${renderProgressChart(selected)}
     ${legendHtml()}
+  </div>`;
+}
+
+// Top 3 de ejercicios que más hacen los tres juntos, sin cardio.
+// Cuenta cada vez que un ejercicio se marcó como hecho en una sesión (todo el historial).
+// Agrupa por nombre sin acentos ni mayúsculas, igual que el catálogo.
+const CARDIO_NAME_RE = /cardio|caminadora|trote|correr|bicicleta|eliptica|escaladora|cuerda|hiit|spinning|stepper/;
+function isCardioExercise(name, dayKey) {
+  if (dayKey === "cardio") return true;
+  const n = normName(name || "");
+  if (CARDIO_NAME_RE.test(n)) return true;
+  return (state.routine.cardio || []).some(ex => normName(ex.name) === n);
+}
+
+function computeTopExercises(limit = 3) {
+  const byKey = {};
+  state.logs.forEach(l => {
+    (l.exercises || []).forEach(e => {
+      if (!e.done || !e.name || isCardioExercise(e.name, l.dayKey)) return;
+      const key = normName(e.name);
+      if (!key) return;
+      const item = byKey[key] || (byKey[key] = { names: {}, total: 0, byPerson: {}, last: "" });
+      const shown = String(e.name).trim();
+      item.names[shown] = (item.names[shown] || 0) + 1;
+      item.total += 1;
+      item.byPerson[l.person] = (item.byPerson[l.person] || 0) + 1;
+      if (l.date > item.last) item.last = l.date;
+    });
+  });
+  const list = Object.values(byKey).map(it => ({
+    name: Object.entries(it.names).sort((a, b) => b[1] - a[1])[0][0],
+    total: it.total, byPerson: it.byPerson, last: it.last,
+  }));
+  // Empates: va primero el que se hizo más recientemente.
+  list.sort((a, b) => b.total - a.total || b.last.localeCompare(a.last) || a.name.localeCompare(b.name, "es"));
+  const top = list.slice(0, limit);
+  // Lugar compartido cuando hay empate (1, 1, 3...).
+  top.forEach((it, i) => { it.rank = i > 0 && it.total === top[i - 1].total ? top[i - 1].rank : i + 1; });
+  return top;
+}
+
+function renderTopExercisesCard() {
+  const top = computeTopExercises(3);
+  if (!top.length) {
+    return `
+  <div class="card">
+    <h2 class="section-title">Top 3 ejercicios</h2>
+    <p class="muted" style="margin:0;">Todavía no hay ejercicios registrados.</p>
+  </div>`;
+  }
+  return `
+  <div class="card">
+    <h2 class="section-title" style="margin-bottom:4px;">Top 3 ejercicios</h2>
+    <p class="muted" style="margin:0 0 6px;font-size:12px;">Los que más hemos hecho entre los tres, sin contar cardio.</p>
+    ${top.map(it => `
+      <div class="top-row">
+        <div class="top-rank mono ${it.rank === 1 ? "first" : ""}">${it.rank}</div>
+        <div class="top-body">
+          <div class="top-name">${escapeHtml(it.name)}</div>
+          <div class="top-bar">${PEOPLE.filter(p => it.byPerson[p]).map(p => `<div style="width:${(it.byPerson[p] / it.total) * 100}%;background:${PERSON_COLOR[p]};"></div>`).join("")}</div>
+          <div class="top-split mono">${PEOPLE.filter(p => it.byPerson[p]).map(p => `${p} ${it.byPerson[p]}`).join(" · ")}</div>
+        </div>
+        <div class="top-count"><b class="mono">${it.total}</b><span>${it.total === 1 ? "vez" : "veces"}</span></div>
+      </div>`).join("")}
   </div>`;
 }
 
