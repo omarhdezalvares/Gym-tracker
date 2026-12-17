@@ -59,6 +59,7 @@ Si más adelante prefieres quitar el token del código fuente, deja `HARDCODED_T
 - **Terminar sesión:** aunque falte algún ejercicio, muestra el resumen (ejercicios, volumen = kg × reps, récords y comparación con tu sesión anterior del mismo día) y *Compartir en el grupo* manda una imagen a WhatsApp.
 - **Récords:** 🏆 aparece cuando superas tu mejor peso en ese ejercicio; en Indicadores está la tarjeta *Récords personales*.
 - **Los gymbros esta semana:** en Operativa se ve cuántos días lleva cada quien y su última rutina. En el calendario de Indicadores, toca un día para ver qué hizo cada quien.
+- **Análisis del año 2026 (temporal):** tarjeta en Operativa e Indicadores que abre el análisis del equipo y de cada quien, escrito con los datos al 17 dic 2026. Desaparece sola después del 31 ene 2027 (`YEAR_REVIEW_UNTIL` en `index.html`).
 - **Ordenar la rutina:** en *Editar rutina*, ▲▼ mueven cada ejercicio. La rutina sigue siendo la misma para los tres.
 
 ## ⚠️ Cosas a tener en cuenta

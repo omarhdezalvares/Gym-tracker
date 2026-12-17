@@ -188,6 +188,13 @@
   .repprev{flex-basis:100%;font-size:12px;color:var(--muted);margin-top:2px;}
   @media (max-width:390px){ .repsrow{padding-left:0;} .streak .l{font-size:11px;} }
   .muted{color:var(--muted);font-size:13px;}
+  .yr-card{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--accent);background:linear-gradient(90deg,rgba(255,184,28,.16),var(--surface));font-family:inherit;color:var(--text);cursor:pointer;font-size:15px;}
+  .yr-emoji{font-size:24px;}
+  .yr-sheet{background:var(--surface);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom, 0px));}
+  .yr-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .yr-h{font-weight:700;font-size:14px;margin:14px 0 6px;}
+  .yr-list{margin:0;padding-left:18px;font-size:14px;line-height:1.45;}
+  .yr-list li{margin-bottom:6px;}
   .sug-btn{margin-left:6px;border:1px solid var(--accent);background:rgba(255,184,28,.14);color:#7A5400;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}
   .pr-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(255,184,28,.22);color:#7A5400;font-size:11px;font-weight:600;font-family:var(--font);}
   .exlist-foot{padding:12px 16px 16px;border-top:1px solid var(--line);}
@@ -282,7 +289,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-10";
+const APP_VERSION = "2026.12.17-11";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -411,6 +418,7 @@ const state = {
   saveError: "",
   updateAvailable: null, // versión nueva publicada, si la hay
   calSelected: null,     // día tocado en el calendario de Indicadores
+  yearReview: null,      // pestaña abierta del análisis del año (temporal)
 };
 
 function todayISO() {
@@ -1928,6 +1936,8 @@ function renderMain() {
       </div>
     </div>
 
+    ${renderYearReviewCard()}
+
     ${renderBrosWeekCard()}
 
     <div class="card">
@@ -1991,6 +2001,7 @@ function renderMain() {
 
   const indicadoresHtml = `
     <h2 class="page-title" style="margin:0 0 12px;">Indicadores</h2>
+    ${renderYearReviewCard()}
     <div class="card">
       <h2 class="section-title">Asistencia semanal</h2>
       <div class="streaks">
@@ -2071,6 +2082,7 @@ function renderMain() {
     ${state.celebration ? renderCelebration() : ""}
     ${state.progressModalOpen ? renderExerciseModal() : ""}
     ${state.tokenSheet ? renderTokenSheet() : ""}
+    ${state.yearReview ? renderYearReviewModal() : ""}
 
     <nav class="bottom-nav">
       <button class="nav-item ${state.section === "operativa" ? "active" : ""}" onclick="selectSection('operativa')">
@@ -2300,6 +2312,131 @@ function renderCelebration() {
       ${c.summary ? renderSummaryBody(c.summary) : ""}
       <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="shareSummary()">Compartir en el grupo</button>
       <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeCelebration()">Cerrar</button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================================
+   ANÁLISIS DEL AÑO 2026 (temporal)
+   Lo escribió Claude con los datos al 17 dic 2026. Se ve hasta el 31 ene 2027;
+   después de esa fecha la tarjeta desaparece sola. Para quitarlo antes, borra
+   este bloque y las dos llamadas a renderYearReviewCard().
+   ========================================================================= */
+const YEAR_REVIEW_UNTIL = "2027-01-31";
+const YEAR_REVIEW = {
+  asOf: "17 de diciembre de 2026",
+  tabs: {
+    Equipo: {
+      title: "Gymbros 2026",
+      stats: [["44/51", "semanas con al menos una visita"], ["103", "sesiones desde el 21 de agosto"], ["93", "récords de peso"]],
+      good: [
+        "Fueron al gym en 44 de las 51 semanas del año (86%). Desde que usan la app, del 21 de agosto al 15 de diciembre, solo una semana se quedó en blanco.",
+        "Hubo 15 semanas seguidas sin fallar, de finales de agosto a finales de noviembre. Esa constancia es lo que más se nota en los pesos.",
+        "Omar y Edson coincidieron 39 días. Entrenar juntos funciona: en esos meses salieron casi todos los récords.",
+        "Septiembre fue el mejor mes del equipo, con 46 récords entre los dos, y octubre le siguió con 34.",
+      ],
+      improve: [
+        "La meta es de 4 días por semana y el promedio real fue de casi 3. Contando el año completo, llevan 59% de los días de la meta.",
+        "Noviembre y diciembre bajaron: menos días y solo 1 récord en diciembre. La semana del 30 de noviembre al 6 de diciembre nadie anotó.",
+        "Los tres hacen la misma rutina, pero solo dos la están usando. Edgar tiene una sesión y Edson no anota desde el 19 de noviembre.",
+      ],
+      next: [
+        "Su hábito ya es lunes, miércoles y viernes. Un cuarto día fijo, como el jueves, los pone en la meta de 4.",
+        "En enero, que cada quien configure su teléfono con el link de 🔑 y anote desde el primer día.",
+        "Usen el botón de compartir al terminar: ver en el grupo que el otro ya fue es el mejor recordatorio.",
+      ],
+    },
+    Omar: {
+      title: "Omar en 2026",
+      stats: [["49", "días entrenados"], ["69%", "sesiones completas"], ["49", "récords"]],
+      good: [
+        "49 días y 58 sesiones desde el 21 de agosto, con un promedio de casi 3 días por semana. Tu mejor semana fue la del 7 al 13 de septiembre, con 5 días.",
+        "Tu fuerza subió mucho: press de banca de 30 a 50 kg, remo de 20 a 45 kg, jalón al pecho de 52 a 77 kg y curl martillo de 10 a 28 kg.",
+        "Eres el que más cardio hace del equipo: 11 sesiones de cardio, más que cualquier otra rutina tuya.",
+        "Sigues activo en diciembre: entrenaste el 14 y el 15.",
+      ],
+      improve: [
+        "Pasaste de 16 días en septiembre a 10 en noviembre, en lo que va de diciembre llevas 5, y hubo un hueco de 10 días entre el 27 de noviembre y el 7 de diciembre.",
+        "En tus registros más recientes, varios pesos quedaron abajo de tu mejor marca: remo en 29 kg (tu mejor es 45), jalón en 63 kg (mejor 77) y tríceps en polea en 14.5 kg (mejor 21.6).",
+        "Pierna 2 la hiciste solo 3 veces, contra 9 de Pierna 1. La rotación se corta antes de llegar a ella.",
+        "Casi 1 de cada 3 sesiones quedó a medias. Ahora puedes cerrarlas con Terminar sesión.",
+      ],
+      next: [
+        "Volver a 3 días por semana en enero y recuperar tus marcas de remo y jalón antes de buscar nuevas.",
+        "Seguir la rotación completa: la app ya te marca cuál toca, incluida Pierna 2.",
+        "Usar el botón Repetir o Subir para no perder de vista tu último peso.",
+      ],
+    },
+    Edson: {
+      title: "Edson en 2026",
+      stats: [["41", "días entrenados"], ["14", "semanas seguidas"], ["44", "récords"]],
+      good: [
+        "Fuiste cada semana del 21 de agosto al 19 de noviembre, 14 semanas sin fallar, con un promedio de casi 3 días por semana.",
+        "Terminaste en tu mejor marca en press de banca (de 30 a 50 kg), remo (de 20 a 45 kg) y curl martillo (de 10 a 20 kg). La extensión de cuádriceps llegó de 50 a 73 kg.",
+        "44 récords en tres meses, casi igual que Omar entrenando juntos.",
+      ],
+      improve: [
+        "Tu último registro es del 19 de noviembre, así que llevas 4 semanas sin anotar. Si sí fuiste y no lo apuntaste, esos días no cuentan en tu racha.",
+        "Cerca de 1 de cada 3 sesiones quedó a medias, igual que la de Omar.",
+        "El cardio casi no aparece: 4 sesiones en todo el periodo.",
+      ],
+      next: [
+        "Regresar en diciembre o en la primera semana de enero para no perder lo que subiste.",
+        "Configurar tu teléfono con el link de 🔑 si te cuesta anotar, para que guardar sea un toque.",
+        "Agregar un día de cardio por semana.",
+      ],
+    },
+    Edgar: {
+      title: "Edgar en 2026",
+      stats: [["1", "sesión anotada"], ["3 nov", "Pierna 2"], ["8.7 t", "volumen ese día"]],
+      good: [
+        "Tu única sesión anotada fue Pierna 2 el 3 de noviembre, con 8.7 toneladas de volumen. Para ser la primera, es una buena base.",
+      ],
+      improve: [
+        "Con un solo día no hay tendencia que analizar todavía, y por ahora no entras en la asistencia del año.",
+        "Si entrenaste otros días y no quedaron anotados, puede ser que tu teléfono no estaba configurado para guardar.",
+      ],
+      next: [
+        "Configurar tu teléfono con el link que Omar te puede mandar desde 🔑.",
+        "Empezar enero con 2 días por semana junto con Omar y Edson, siguiendo la misma rotación.",
+        "Usar Terminar sesión al salir, para que cada día cuente aunque falte un ejercicio.",
+      ],
+    },
+  },
+};
+function yearReviewActive() { return todayISO() <= YEAR_REVIEW_UNTIL; }
+function openYearReview(tab) { state.yearReview = tab || "Equipo"; render(); }
+function closeYearReview() { state.yearReview = null; render(); }
+function renderYearReviewCard() {
+  if (!yearReviewActive()) return "";
+  return `
+  <button class="card yr-card" onclick="openYearReview('Equipo')">
+    <span class="yr-emoji">📊</span>
+    <span style="flex:1;min-width:0;text-align:left;"><b>Análisis del año 2026</b><span class="muted" style="display:block;font-size:12px;">Del equipo y de cada quien</span></span>
+    <span class="chev">›</span>
+  </button>`;
+}
+function renderYearReviewModal() {
+  const tabName = state.yearReview;
+  const t = YEAR_REVIEW.tabs[tabName];
+  const list = (title, items) => `<p class="yr-h">${title}</p><ul class="yr-list">${items.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
+  return `
+  <div class="modal-back" onclick="closeYearReview()">
+    <div class="yr-sheet" onclick="event.stopPropagation()">
+      <div class="between" style="margin-bottom:10px;">
+        <p class="font-display" style="font-size:22px;margin:0;">${escapeHtml(t.title)}</p>
+        <button class="icon-btn" onclick="closeYearReview()" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="yr-tabs">
+        ${Object.keys(YEAR_REVIEW.tabs).map(k => `<button class="pill ${k === tabName ? "active" : ""}" onclick="openYearReview('${k}')">${k}</button>`).join("")}
+      </div>
+      <div class="sum-stats">
+        ${t.stats.map(([n, l]) => `<div><b class="mono" ${PERSON_COLOR[tabName] ? `style="color:${PERSON_COLOR[tabName]};"` : ""}>${escapeHtml(n)}</b><span>${escapeHtml(l)}</span></div>`).join("")}
+      </div>
+      ${list("Lo que salió bien", t.good)}
+      ${list("Para mejorar", t.improve)}
+      ${list("Para 2027", t.next)}
+      <p class="muted" style="font-size:11px;margin:12px 0 0;">Análisis escrito por Claude con lo anotado en la app al ${YEAR_REVIEW.asOf}. Antes del 21 de agosto solo se cuenta la asistencia por semana.</p>
     </div>
   </div>`;
 }
