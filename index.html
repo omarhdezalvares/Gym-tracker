@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="apple-touch-icon" href="icon-180.png" />
-<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png" />
-<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png" />
-<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-180.png?v=3" />
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png?v=3" />
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png?v=3" />
+<link rel="icon" href="icon-192.png?v=3" />
 <link rel="manifest" href="manifest.json" />
 
 <style>
@@ -234,7 +234,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-2";
+const APP_VERSION = "2026.12.17-3";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -1277,7 +1277,7 @@ function renderLogin() {
   return `
   <div id="loginScreen">
     <form class="loginbox" id="loginForm">
-      <img src="icon-192.png" alt="Gymbros" style="width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 14px;box-shadow:0 10px 24px rgba(0,0,0,.15);" />
+      <img src="icon-192.png?v=3" alt="Gymbros" style="width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 14px;box-shadow:0 10px 24px rgba(0,0,0,.15);" />
       <h1 class="font-display" style="font-size:28px;text-align:center;margin:0;">Gymbros</h1>
       <p class="muted" style="text-align:center;margin:4px 0 0;">Acceso privado</p>
       <div style="margin-top:22px;">
@@ -1446,7 +1446,7 @@ function renderMain() {
   return `
     <header class="hero ${state.section === "operativa" ? "" : "compact"}">
       <div class="hero-top">
-        <div class="hero-brand"><img src="icon-192.png" alt="" />Gymbros</div>
+        <div class="hero-brand"><img src="icon-192.png?v=3" alt="" />Gymbros</div>
         <div class="row">
           <button class="icon-btn" onclick="refreshData(true)" title="Actualizar datos" aria-label="Actualizar datos">${ICON_REFRESH}</button>
           ${HARDCODED_TOKEN && HARDCODED_TOKEN.trim() ? "" : `<button class="icon-btn" onclick="saveTokenPrompt()" title="Configurar token de GitHub" aria-label="Token">🔑</button>`}
