@@ -45,6 +45,22 @@ Si más adelante prefieres quitar el token del código fuente, deja `HARDCODED_T
 - **Al volver a la app** (o con el botón ↻) se releen los datos para ver lo que guardaron los demás.
 - **Actualizaciones de la app**: al abrirla o volver a ella, compara su `APP_VERSION` con la publicada. Si cambió, se recarga sola; si estás escribiendo o hay algo sin subir, muestra *Hay una versión nueva · Actualizar*. **Cada vez que cambies `index.html`, sube `APP_VERSION`** (al inicio del `<script>`); si no, los teléfonos no se enteran del cambio.
 
+## Sin señal y configurar teléfonos
+
+- **Abre sin señal:** la app guarda una copia de lo último que leyó (clave `gym_cache_v1`) y `sw.js` guarda la app misma, así que en el gym sin señal abre con lo último y muestra *Sin señal*. Lo que captures se apunta en el teléfono y se sube solo al volver la señal.
+- **🔑 Configurar teléfonos:** en un teléfono que ya tiene token, *Mandar link a otro teléfono* comparte un link con el token adentro (`#setup=...`). Al abrirlo en el otro teléfono queda listo para guardar, sin copiar el token a mano. Ese link da permiso de escritura al repo: mándalo solo por chat privado. Si la app está instalada en la pantalla de inicio y no toma el link, usa *Pegar link o token* dentro de la app.
+
+## En el gym
+
+- **Repetir / Subir peso:** si la vez pasada anotaste peso, aparece *Repetir 40 kg* (o *Subir a 42.5 kg* si llegaste al tope del rango). Un toque y queda.
+- **Se marca solo:** al anotar la última serie, el ejercicio queda como hecho.
+- **Descanso:** al anotar una serie arranca un temporizador abajo (90 s por defecto; −15/+15 cambian el tiempo y se recuerda). Suena y vibra al terminar.
+- **Cardio y ejercicios por tiempo:** no piden kg y dicen *Min* en vez de *Reps*.
+- **Terminar sesión:** aunque falte algún ejercicio, muestra el resumen (ejercicios, volumen = kg × reps, récords y comparación con tu sesión anterior del mismo día) y *Compartir en el grupo* manda una imagen a WhatsApp.
+- **Récords:** 🏆 aparece cuando superas tu mejor peso en ese ejercicio; en Indicadores está la tarjeta *Récords personales*.
+- **Los gymbros esta semana:** en Operativa se ve cuántos días lleva cada quien y su última rutina. En el calendario de Indicadores, toca un día para ver qué hizo cada quien.
+- **Ordenar la rutina:** en *Editar rutina*, ▲▼ mueven cada ejercicio. La rutina sigue siendo la misma para los tres.
+
 ## ⚠️ Cosas a tener en cuenta
 
 - **El token da acceso de escritura a tu repo.** Trátalo como una contraseña: no lo compartas fuera de este uso, y si lo pierdes o quieres revocarlo, bórralo desde GitHub → Settings → Developer settings.
@@ -59,6 +75,7 @@ Si más adelante prefieres quitar el token del código fuente, deja `HARDCODED_T
 - `index.html` — toda la app (HTML + CSS + JS puro, sin frameworks ni build step).
 - `data.json` — rutina + ranking (`routine`, `ranking`), compartidos.
 - `logs/omar.json`, `logs/edson.json`, `logs/edgar.json` — historial de sesiones de cada persona (`logs`). No lo edites a mano mientras la app esté en uso; ella lo mantiene actualizado.
+- `sw.js` — guarda la app en el teléfono para que abra sin señal (no guarda datos: esos van en localStorage).
 - `backups/` — copias de seguridad de `data.json` tomadas antes de cambios grandes.
 
 ## Ranking

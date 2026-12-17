@@ -188,6 +188,33 @@
   .repprev{flex-basis:100%;font-size:12px;color:var(--muted);margin-top:2px;}
   @media (max-width:390px){ .repsrow{padding-left:0;} .streak .l{font-size:11px;} }
   .muted{color:var(--muted);font-size:13px;}
+  .sug-btn{margin-left:6px;border:1px solid var(--accent);background:rgba(255,184,28,.14);color:#7A5400;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}
+  .pr-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(255,184,28,.22);color:#7A5400;font-size:11px;font-weight:600;font-family:var(--font);}
+  .exlist-foot{padding:12px 16px 16px;border-top:1px solid var(--line);}
+  .edit-ex{padding:10px 0;border-bottom:1px solid var(--line);}
+  .edit-ex:last-of-type{border-bottom:none;}
+  .bros-row{display:flex;align-items:center;gap:10px;padding:8px 0;}
+  .bros-row + .bros-row{border-top:1px solid var(--line);}
+  .bros-days{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .bros-days b{display:block;font-size:18px;color:var(--text);}
+  .calcell{cursor:pointer;border:none;font-family:inherit;color:var(--text);padding:0;}
+  .calcell.sel{background:var(--hero)!important;color:#fff;box-shadow:none!important;}
+  .calcell.sel span{color:#fff!important;}
+  .cal-detail{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+  .rec-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;}
+  .rec-row + .rec-row{border-top:1px solid var(--line);}
+  .sum-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px;text-align:center;}
+  .sum-stats div{background:var(--surface-2);border-radius:var(--r-md);padding:10px 4px;}
+  .sum-stats b{display:block;font-size:20px;font-weight:700;}
+  .sum-stats span{font-size:11px;color:var(--muted);}
+  .sum-list{text-align:left;font-size:13px;margin:0 0 4px;max-height:28vh;overflow-y:auto;}
+  .sum-list div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);}
+  .rest-timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom, 0px));z-index:45;display:flex;align-items:center;gap:6px;background:var(--hero);color:#fff;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;font-weight:600;white-space:nowrap;animation:toast-in .2s ease-out;}
+  .rest-timer .t{min-width:46px;color:var(--accent);font-variant-numeric:tabular-nums;font-size:17px;}
+  .rest-timer button{border:none;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;height:32px;min-width:38px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;}
+  .rest-timer.go{background:var(--accent);color:#141416;}
+  .rest-timer.go .t{color:#141416;}
+  body.has-rest .toast{bottom:calc(136px + env(safe-area-inset-bottom, 0px));}
   .center{display:flex;align-items:center;justify-content:center;}
 
   /* Indicadores */
@@ -255,7 +282,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-5";
+const APP_VERSION = "2026.12.17-10";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -383,6 +410,7 @@ const state = {
   saveState: "saved",  // saved | pending | saving | error (se pinta en el encabezado sin redibujar la pantalla)
   saveError: "",
   updateAvailable: null, // versión nueva publicada, si la hay
+  calSelected: null,     // día tocado en el calendario de Indicadores
 };
 
 function todayISO() {
@@ -494,30 +522,84 @@ async function readAllFiles() {
   return { main, logs, shas };
 }
 
+// Copia de lo último que se leyó de GitHub: con ella la app abre y deja capturar sin señal.
+const CACHE_KEY = "gym_cache_v1";
+function saveCache(main, logs, shas) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ data: main.data, logs, shas, savedAt: new Date().toISOString() })); }
+  catch (e) { console.error(e); }
+}
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; }
+}
+function applyRemote(data, logs) {
+  state.routine = data.routine;
+  if (!state.routine.cardio) state.routine.cardio = DEFAULT_CARDIO_EXERCISES;
+  state.ranking = normalizeRanking(data.ranking);
+  state.logs = overlayPending(logs);
+}
+
 async function loadData() {
-  state.loading = true; state.loadError = ""; state.tokenInvalid = false; render();
+  // con copia guardada no se muestra la pantalla de carga: se abre con lo último y se actualiza encima
+  const cached = readCache();
+  state.loadError = ""; state.tokenInvalid = false;
+  if (cached && cached.data && !state.hasLoaded) {
+    applyRemote(cached.data, cached.logs || []);
+    state.shas = cached.shas || {};
+    state.offlineSince = cached.savedAt;
+    state.loading = false;
+    finishLoad();
+  } else if (!state.hasLoaded) {
+    state.loading = true; render();
+  }
   try {
     const { main, logs, shas } = await readAllFiles();
-    state.routine = main.data.routine;
-    if (!state.routine.cardio) state.routine.cardio = DEFAULT_CARDIO_EXERCISES;
-    state.ranking = normalizeRanking(main.data.ranking);
+    const editing = state.hasLoaded && state.editMode ? state.routine : null; // no pisar la rutina si la estás editando
+    applyRemote(main.data, logs);
+    if (editing) { state.routine = editing; shas.data = state.shas.data; }
     state.shas = shas;
-    state.logs = overlayPending(logs);
+    state.offlineSince = null;
+    saveCache(main, logs, shas);
   } catch (err) {
     console.error(err);
-    state.loadError = err.message;
+    state.loadError = err && err.name === "TypeError" ? "Sin conexión." : err.message;
+    if (state.hasLoaded) { state.loading = false; lastRefresh = Date.now(); paintOfflineBanner(); return; }
   }
   state.loading = false;
   lastRefresh = Date.now();
   if (!state.routine) { render(); return; } // muestra el error en vez de quedarse cargando
-  state.hasLoaded = true;
+  const wasLoaded = state.hasLoaded;
+  if (!wasLoaded) { finishLoad(); }
+  else {
+    if (!state.routine[state.dayKey]) state.dayKey = nextRotationDay(state.person);
+    rebuildDraft();
+    renderWhenIdle();
+    paintOfflineBanner();
+  }
   if (state.tokenInvalid) setSaveState("error", "Tu token de GitHub caducó: toca 🔑 y pega uno nuevo para poder guardar.");
-  state.dayKey = recommendedDayFor(state.person, todayISO());
-  rebuildDraft();
-  render();
   // si quedó algo sin subir la vez pasada (app cerrada, sin señal...), se sube ahora
   if (pendingFor(state.person).length) flushSaves();
 }
+
+function finishLoad() {
+  state.hasLoaded = true;
+  state.dayKey = recommendedDayFor(state.person, todayISO());
+  rebuildDraft();
+  render();
+}
+
+function renderOfflineBanner() {
+  if (!state.offlineSince) return "";
+  const d = new Date(state.offlineSince);
+  const when = `${formatShortDate(todayISOFrom(d))} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `<div class="banner update">
+    <div style="flex:1;min-width:0;"><b>Sin señal.</b> <span class="muted">Ves lo guardado el ${when}. Lo que captures se sube solo al volver la señal.</span></div>
+  </div>`;
+}
+function paintOfflineBanner() {
+  const slot = document.getElementById("offlineBanner");
+  if (slot) slot.innerHTML = renderOfflineBanner();
+}
+function todayISOFrom(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
 // Relectura silenciosa (sin pantalla de carga) al volver a la app o con el botón ↻:
 // así ves lo que guardaron los demás sin tener que cerrar y abrir.
@@ -539,6 +621,8 @@ async function refreshData(manual) {
     if (!keepRoutine && !keepRanking) state.shas.data = shas.data;
     PEOPLE.forEach(p => { state.shas[p] = shas[p]; });
     state.logs = overlayPending(logs);
+    saveCache(main, logs, shas);
+    if (state.offlineSince) { state.offlineSince = null; paintOfflineBanner(); }
     if (!state.routine[state.dayKey]) state.dayKey = nextRotationDay(state.person);
     rebuildDraft();
     renderWhenIdle();
@@ -700,7 +784,7 @@ function renderSaveBanner() {
   return `<div class="banner error">
     <div style="flex:1;min-width:0;"><b>No se ha guardado.</b> <span class="muted">${escapeHtml(state.saveError || "")} Lo capturado sigue a salvo en este teléfono.</span></div>
     ${needsToken && !(HARDCODED_TOKEN && HARDCODED_TOKEN.trim())
-      ? `<button class="btn btn-primary" onclick="saveTokenPrompt()">🔑 Token</button>`
+      ? `<button class="btn btn-primary" onclick="openTokenSheet()">🔑 Configurar</button>`
       : `<button class="btn btn-ghost" onclick="flushSaves()">Reintentar</button>`}
   </div>`;
 }
@@ -802,25 +886,58 @@ function toggleDone(exId) {
   const wasAllDone = dayExercises.length > 0 && dayExercises.every(ex => state.draft[ex.id]?.done);
   state.draft[exId] = { ...state.draft[exId], done: !state.draft[exId]?.done };
   const isAllDoneNow = dayExercises.length > 0 && dayExercises.every(ex => state.draft[ex.id]?.done);
-  if (!wasAllDone && isAllDoneNow) triggerCelebration();
+  if (!wasAllDone && isAllDoneNow) triggerCelebration(true);
   render();
   scheduleAutosave();
 }
 function updateWeight(exId, value) {
   state.draft[exId] = { ...state.draft[exId], weight: value };
+  const ex = (state.routine[state.dayKey] || []).find(e => e.id === exId);
+  const pr = document.getElementById(`pr-${exId}`);
+  if (ex && pr) pr.innerHTML = renderPrBadge(ex, value);
+  const sg = document.getElementById(`sg-${exId}`);
+  if (sg && String(value).trim()) sg.style.display = "none";
   scheduleAutosave(); // no render() aquí para no perder el foco del input mientras se escribe
+}
+// Botón "Repetir 40 kg" / "Subir a 42.5 kg": llena el peso con un toque.
+function fillWeight(exId, value) {
+  state.draft[exId] = { ...state.draft[exId], weight: String(value) };
+  render();
+  scheduleAutosave();
 }
 
 function updateReps(exId, setIdx, value) {
   const repsDone = [...(state.draft[exId]?.repsDone || [])];
   repsDone[setIdx] = value.trim();
   for (let i = 0; i < repsDone.length; i++) if (repsDone[i] === undefined) repsDone[i] = "";
-  state.draft[exId] = { ...state.draft[exId], repsDone };
+  const before = state.draft[exId] || {};
+  const wasEmpty = !String((before.repsDone || [])[setIdx] ?? "").trim();
+  state.draft[exId] = { ...before, repsDone };
   // igual que con el peso: sin render(), solo se actualiza la etiqueta de estado
   const ex = (state.routine[state.dayKey] || []).find(e => e.id === exId);
   const el = document.getElementById(`st-${exId}`);
   if (ex && el) el.outerHTML = renderRepStatus(ex, repsDone);
+  if (ex && wasEmpty && value.trim()) {
+    startRest();
+    // al anotar la última serie que faltaba, el ejercicio se marca solo como hecho
+    const filled = list => (list || []).slice(0, setCount(ex)).filter(v => String(v ?? "").trim()).length;
+    if (!before.done && filled(before.repsDone) < setCount(ex) && filled(repsDone) >= setCount(ex)) markDoneQuietly(ex);
+  }
   scheduleAutosave();
+}
+
+// Marca hecho sin redibujar (para no cerrar el teclado); el resto de la pantalla se pone al día al salir del campo.
+function markDoneQuietly(ex) {
+  const dayExercises = state.routine[state.dayKey] || [];
+  const wasAllDone = dayExercises.length > 0 && dayExercises.every(e => state.draft[e.id]?.done);
+  state.draft[ex.id] = { ...state.draft[ex.id], done: true };
+  const ck = document.getElementById(`ck-${ex.id}`);
+  if (ck) { ck.classList.add("done"); ck.textContent = "✓"; }
+  const card = document.getElementById(`exc-${ex.id}`);
+  if (card) card.classList.add("done");
+  renderPending = true;
+  const isAllDoneNow = dayExercises.length > 0 && dayExercises.every(e => state.draft[e.id]?.done);
+  if (!wasAllDone && isAllDoneNow) { stopRest(); triggerCelebration(true); }
 }
 
 /* ---- Repeticiones: objetivo vs. hecho (doble progresión) ---- */
@@ -850,6 +967,77 @@ function renderRepStatus(ex, repsDone) {
   return `<span id="st-${ex.id}" class="repstatus ${r ? r.cls : ""}">${r ? r.text : ""}</span>`;
 }
 
+/* ---- Ejercicios por tiempo y cardio: sin kg, y "Min"/"Seg" en vez de "Reps" ---- */
+function timeUnit(ex) {
+  const r = String(ex.reps ?? "").toLowerCase();
+  if (/min/.test(r)) return "Min";
+  if (/seg|\d\s*s\b/.test(r)) return "Seg";
+  return null;
+}
+function usesWeight(ex) { return !timeUnit(ex) && !isCardioExercise(ex.name, state.dayKey); }
+function setsLabel(ex) {
+  const u = timeUnit(ex);
+  const reps = String(ex.reps ?? "");
+  return u ? `${escapeHtml(ex.sets)} × ${escapeHtml(reps)}` : `${escapeHtml(ex.sets)} series × ${escapeHtml(reps)} reps`;
+}
+
+/* ---- Peso sugerido: lo de la vez pasada, o +2.5 kg si esa vez llegó al tope del rango ---- */
+function roundHalf(n) { return Math.round(n * 2) / 2; }
+function weightSuggestion(ex, prev) {
+  if (!prev || !usesWeight(ex)) return null;
+  const w = parseFloat(prev.weight);
+  if (isNaN(w) || w <= 0) return null;
+  const r = evaluateReps(ex, prev.repsDone);
+  if (r && r.cls === "up") return { value: roundHalf(w + 2.5), label: `Subir a ${roundHalf(w + 2.5)} kg` };
+  return { value: w, label: `Repetir ${w} kg` };
+}
+
+/* ---- Récords personales: mejor peso de cada quien en cada ejercicio ---- */
+function bestWeightBefore(person, name, date) {
+  const key = normName(name);
+  let best = 0;
+  state.logs.forEach(l => {
+    if (l.person !== person || l.date >= date) return;
+    (l.exercises || []).forEach(e => {
+      if (normName(e.name || "") !== key) return;
+      const w = parseFloat(e.weight);
+      if (!isNaN(w) && w > best) best = w;
+    });
+  });
+  return best;
+}
+// Solo cuenta como récord si ya había un peso anterior (el primer registro no es récord).
+function isRecord(ex, value, person = state.person, date = state.date) {
+  if (!usesWeight(ex)) return false;
+  const w = parseFloat(value);
+  if (isNaN(w) || w <= 0) return false;
+  const best = bestWeightBefore(person, ex.name, date);
+  return best > 0 && w > best;
+}
+function renderPrBadge(ex, value) {
+  return isRecord(ex, value) ? `<span class="pr-badge">🏆 Récord</span>` : "";
+}
+// Todos los récords que se han roto, en orden, para la tarjeta de Indicadores.
+function computeRecordEvents() {
+  const events = [];
+  PEOPLE.forEach(person => {
+    const best = {};
+    state.logs.filter(l => l.person === person).sort((a, b) => a.date.localeCompare(b.date)).forEach(l => {
+      const dayBest = {};
+      (l.exercises || []).forEach(e => {
+        if (isCardioExercise(e.name, l.dayKey)) return;
+        const w = parseFloat(e.weight);
+        if (isNaN(w) || w <= 0) return;
+        const key = normName(e.name || "");
+        if (best[key] > 0 && w > best[key] && !(dayBest[key] >= w)) events.push({ person, name: String(e.name).trim(), date: l.date, weight: w, prev: best[key] });
+        dayBest[key] = Math.max(dayBest[key] || 0, w);
+      });
+      Object.entries(dayBest).forEach(([k, w]) => { best[k] = Math.max(best[k] || 0, w); });
+    });
+  });
+  return events.sort((a, b) => b.date.localeCompare(a.date));
+}
+
 // Última sesión anterior de la persona con ese ejercicio (por nombre), para tener referencia.
 function previousExerciseEntry(name) {
   const logs = state.logs
@@ -862,15 +1050,301 @@ function previousExerciseEntry(name) {
   return null;
 }
 
-function triggerCelebration() {
+/* =========================================================================
+   DESCANSO ENTRE SERIES
+   Arranca solo al anotar una serie. Vive fuera de #app para que redibujar la
+   pantalla no lo reinicie ni cierre el teclado.
+   ========================================================================= */
+const REST_KEY = "gym_rest";
+let restEnd = 0, restTick = null, restCtx = null, restDoneShown = false;
+function restSeconds() { const v = parseInt(localStorage.getItem(REST_KEY), 10); return v >= 15 && v <= 600 ? v : 90; }
+function startRest() {
+  // el sonido solo se puede preparar durante un toque/tecleo del usuario (regla de iPhone)
+  try { if (!restCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) restCtx = new AC(); } if (restCtx && restCtx.state === "suspended") restCtx.resume(); } catch (e) {}
+  restEnd = Date.now() + restSeconds() * 1000;
+  restDoneShown = false;
+  clearInterval(restTick);
+  restTick = setInterval(paintRest, 250);
+  paintRest();
+}
+function adjustRest(delta) {
+  if (!restEnd) return;
+  const left = Math.max(0, restEnd - Date.now());
+  const total = Math.min(600, Math.max(15, restSeconds() + delta));
+  try { localStorage.setItem(REST_KEY, String(total)); } catch (e) {}
+  restEnd = Date.now() + Math.max(0, left + delta * 1000);
+  restDoneShown = false;
+  if (!restTick) restTick = setInterval(paintRest, 250);
+  paintRest();
+}
+function stopRest() {
+  clearInterval(restTick); restTick = null; restEnd = 0;
+  const el = document.getElementById("restTimer");
+  if (el) el.remove();
+  document.body.classList.remove("has-rest");
+}
+function restBeep() {
+  try {
+    if (!restCtx) return;
+    [0, 0.25, 0.5].forEach(t => {
+      const o = restCtx.createOscillator(), g = restCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(restCtx.destination);
+      const s = restCtx.currentTime + t;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.18);
+      o.start(s); o.stop(s + 0.2);
+    });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function paintRest() {
+  if (!restEnd) return;
+  let el = document.getElementById("restTimer");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "restTimer"; el.className = "rest-timer";
+    el.innerHTML = `<span class="lbl"></span><span class="t mono"></span>
+      <button onclick="adjustRest(-15)" aria-label="Quitar 15 segundos">−15</button>
+      <button onclick="adjustRest(15)" aria-label="Agregar 15 segundos">+15</button>
+      <button onclick="stopRest()" aria-label="Cerrar descanso">✕</button>`;
+    document.body.appendChild(el);
+    document.body.classList.add("has-rest");
+  }
+  const left = Math.ceil((restEnd - Date.now()) / 1000);
+  if (left > 0) {
+    el.classList.remove("go");
+    el.querySelector(".lbl").textContent = "Descanso";
+    el.querySelector(".t").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  } else {
+    el.classList.add("go");
+    el.querySelector(".lbl").textContent = "¡A la siguiente serie!";
+    el.querySelector(".t").textContent = "";
+    if (!restDoneShown) { restDoneShown = true; restBeep(); }
+    if (left < -20) stopRest(); // se quita solo a los 20 segundos
+  }
+}
+// Al volver a la app después de bloquear el teléfono, el reloj sigue bien porque cuenta contra la hora de término.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && restEnd) paintRest(); });
+
+/* =========================================================================
+   RESUMEN DE LA SESIÓN (al completar todo o con "Terminar sesión")
+   ========================================================================= */
+function sumReps(list) { return (list || []).reduce((a, v) => a + (parseFloat(v) || 0), 0); }
+function sessionVolume(exercises, dayKey) {
+  return exercises.reduce((acc, e) => {
+    if (isCardioExercise(e.name, dayKey) || /min|seg/i.test(String(e.target || e.reps || ""))) return acc;
+    const w = parseFloat(e.weight);
+    return isNaN(w) ? acc : acc + w * sumReps(e.repsDone);
+  }, 0);
+}
+function computeSessionSummary() {
+  const dayExercises = state.routine[state.dayKey] || [];
+  const rows = dayExercises.map(ex => {
+    const d = state.draft[ex.id] || {};
+    const reps = (d.repsDone || []).slice(0, setCount(ex)).filter(v => String(v ?? "").trim());
+    const withWeight = usesWeight(ex);
+    const unit = timeUnit(ex);
+    let detail = "";
+    if (withWeight && String(d.weight ?? "").trim()) detail = `${d.weight} kg`;
+    if (reps.length) detail += (detail ? " · " : "") + reps.join(" / ") + (unit ? ` ${unit.toLowerCase()}` : "");
+    return { name: ex.name, done: !!d.done, detail, pr: withWeight && isRecord(ex, d.weight), weight: d.weight, repsDone: reps, target: `${ex.sets} x ${ex.reps}` };
+  });
+  const volume = Math.round(sessionVolume(rows.filter(r => r.done || r.repsDone.length), state.dayKey));
+  const prevLog = state.logs
+    .filter(l => l.person === state.person && l.dayKey === state.dayKey && l.date < state.date && l.anyDone)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const prevVolume = prevLog ? Math.round(sessionVolume(prevLog.exercises || [], prevLog.dayKey)) : 0;
+  return {
+    person: state.person, date: state.date, dayKey: state.dayKey,
+    done: rows.filter(r => r.done).length, total: rows.length,
+    volume, prevVolume, prevDate: prevLog ? prevLog.date : null,
+    records: rows.filter(r => r.pr).map(r => r.name),
+    rows,
+  };
+}
+function finishSession() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  stopRest();
+  scheduleAutosave();
+  const dayExercises = state.routine[state.dayKey] || [];
+  triggerCelebration(dayExercises.length > 0 && dayExercises.every(e => state.draft[e.id]?.done));
+}
+function formatVolume(kg) { return kg >= 1000 ? `${(kg / 1000).toFixed(1).replace(/\.0$/, "")} t` : `${kg} kg`; }
+function volumeCompare(s) {
+  if (!s.prevDate || !s.prevVolume || !s.volume) return "";
+  const diff = s.volume - s.prevVolume;
+  const pct = Math.round((diff / s.prevVolume) * 100);
+  if (pct === 0) return `Mismo volumen que tu ${DAY_META[s.dayKey].label} del ${formatShortDate(s.prevDate)}.`;
+  return `${pct > 0 ? "+" : ""}${pct}% de volumen contra tu ${DAY_META[s.dayKey].label} del ${formatShortDate(s.prevDate)}.`;
+}
+
+/* ---- Imagen para compartir en WhatsApp (se prepara al abrir el resumen, porque el iPhone
+        solo deja compartir archivos si el botón responde al instante) ---- */
+let shareFile = null;
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function fitText(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
+async function buildShareImage(s) {
+  shareFile = null;
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const W = 1080, H = 1350, F = '"Poppins", -apple-system, system-ui, sans-serif';
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0F0F11"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = PERSON_COLOR[s.person] || "#FFB81C"; ctx.fillRect(0, 0, W, 16);
+    ctx.fillStyle = "#FFB81C"; ctx.font = `700 40px ${F}`; ctx.fillText("GYMBROS", 80, 120);
+    ctx.fillStyle = "#9A9AA3"; ctx.font = `500 34px ${F}`;
+    const [y, m, d] = s.date.split("-").map(Number);
+    ctx.fillText(`${d} de ${MONTH_LABELS[m - 1].toLowerCase()} de ${y}`, 80, 172);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `700 88px ${F}`;
+    ctx.fillText(fitText(ctx, `${s.person} · ${DAY_META[s.dayKey].label}`, W - 160), 80, 290);
+    ctx.fillStyle = "#C9C9D1"; ctx.font = `500 38px ${F}`;
+    ctx.fillText(s.done === s.total ? "Rutina completa 💪" : `${s.done} de ${s.total} ejercicios`, 80, 350);
+    // tres cifras
+    const stats = [[`${s.done}/${s.total}`, "ejercicios"], [s.volume ? formatVolume(s.volume) : "—", "volumen"], [String(s.records.length), s.records.length === 1 ? "récord" : "récords"]];
+    const bw = (W - 160 - 40) / 3;
+    stats.forEach(([n, l], i) => {
+      const x = 80 + i * (bw + 20);
+      ctx.fillStyle = "#1C1C20"; roundRect(ctx, x, 400, bw, 170, 28); ctx.fill();
+      ctx.fillStyle = i === 2 && s.records.length ? "#FFB81C" : "#FFFFFF"; ctx.font = `700 58px ${F}`;
+      ctx.textAlign = "center"; ctx.fillText(n, x + bw / 2, 485);
+      ctx.fillStyle = "#9A9AA3"; ctx.font = `500 28px ${F}`; ctx.fillText(l, x + bw / 2, 535);
+      ctx.textAlign = "left";
+    });
+    // lista de ejercicios
+    let yy = 650;
+    const shown = s.rows.filter(r => r.done || r.detail).slice(0, 9);
+    shown.forEach(r => {
+      ctx.fillStyle = r.done ? "#1FA971" : "#5A5A63"; ctx.font = `700 34px ${F}`; ctx.fillText(r.done ? "✓" : "–", 80, yy);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = `600 34px ${F}`;
+      ctx.fillText(fitText(ctx, (r.pr ? "🏆 " : "") + r.name, 560), 130, yy);
+      ctx.fillStyle = "#C9C9D1"; ctx.font = `500 32px ${F}`; ctx.textAlign = "right";
+      ctx.fillText(fitText(ctx, r.detail || "", 340), W - 80, yy); ctx.textAlign = "left";
+      yy += 64;
+    });
+    if (s.rows.filter(r => r.done || r.detail).length > shown.length) { ctx.fillStyle = "#9A9AA3"; ctx.font = `500 30px ${F}`; ctx.fillText(`y ${s.rows.filter(r => r.done || r.detail).length - shown.length} más`, 130, yy); }
+    const cmp = volumeCompare(s);
+    if (cmp) { ctx.fillStyle = "#FFB81C"; ctx.font = `600 32px ${F}`; ctx.fillText(fitText(ctx, cmp, W - 160), 80, H - 110); }
+    ctx.fillStyle = "#5A5A63"; ctx.font = `500 28px ${F}`; ctx.fillText("Gymbros.app", 80, H - 60);
+    const blob = await new Promise(res => c.toBlob(res, "image/png"));
+    if (blob) shareFile = new File([blob], `gymbros-${s.date}.png`, { type: "image/png" });
+  } catch (e) { console.error(e); }
+}
+function shareText(s) {
+  const lines = [`💪 ${s.person} · ${DAY_META[s.dayKey].label} (${formatShortDate(s.date)})`, `${s.done}/${s.total} ejercicios${s.volume ? ` · ${formatVolume(s.volume)} de volumen` : ""}`];
+  if (s.records.length) lines.push(`🏆 Récord en ${s.records.join(", ")}`);
+  return lines.join("\n");
+}
+async function shareSummary() {
+  const s = state.celebration && state.celebration.summary;
+  if (!s) return;
+  try {
+    if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+      await navigator.share({ files: [shareFile], text: shareText(s) });
+      return;
+    }
+    if (navigator.share) { await navigator.share({ text: shareText(s) }); return; }
+    await navigator.clipboard.writeText(shareText(s));
+    toast("Resumen copiado. Pégalo en el grupo.");
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // cerró el menú de compartir
+    toast("No se pudo compartir desde este teléfono.");
+  }
+}
+
+/* =========================================================================
+   LOS GYMBROS ESTA SEMANA Y DETALLE DE UN DÍA DEL CALENDARIO
+   ========================================================================= */
+const LEGACY_DAY_LABEL = { push: "Push", pull: "Pull", legs: "Pierna", full: "Full body" };
+function dayLabel(k) { return (DAY_META[k] && DAY_META[k].label) || LEGACY_DAY_LABEL[k] || k; }
+function relativeDay(iso) {
+  const today = todayISO();
+  if (iso === today) return "hoy";
+  const diff = Math.round((new Date(today + "T12:00:00") - new Date(iso + "T12:00:00")) / 86400000);
+  if (diff === 1) return "ayer";
+  if (diff > 1 && diff < 7) return `hace ${diff} días`;
+  return formatShortDate(iso);
+}
+function renderBrosWeekCard() {
+  const weekKey = getISOWeekKey(todayISO());
+  const rows = PEOPLE.map(p => {
+    const mine = state.logs.filter(l => l.person === p && l.anyDone);
+    const week = new Set(mine.filter(l => getISOWeekKey(l.date) === weekKey).map(l => l.date)).size;
+    const last = mine.sort((a, b) => b.date.localeCompare(a.date) || 0)[0];
+    return { p, week, last };
+  });
+  return `
+  <div class="card">
+    <h2 class="section-title" style="margin-bottom:4px;">Los gymbros esta semana</h2>
+    ${rows.map(r => `
+      <div class="bros-row">
+        <span class="dot" style="width:10px;height:10px;background:${PERSON_COLOR[r.p]};"></span>
+        <div>
+          <div style="font-weight:600;">${r.p}${r.p === state.person ? " (tú)" : ""}</div>
+          <div class="muted" style="font-size:12px;">${r.last ? `Última: ${escapeHtml(dayLabel(r.last.dayKey))}, ${relativeDay(r.last.date)}` : "Sin sesiones todavía"}</div>
+        </div>
+        <div class="bros-days"><b class="mono">${r.week}</b>${r.week === 1 ? "día" : "días"}</div>
+      </div>`).join("")}
+  </div>`;
+}
+function selectCalDay(iso) { state.calSelected = state.calSelected === iso ? null : iso; render(); }
+function renderCalDayDetail() {
+  const iso = state.calSelected;
+  if (!iso) return `<p class="muted" style="margin:10px 0 0;font-size:12px;">Toca un día para ver qué hizo cada quien.</p>`;
+  const logs = state.logs.filter(l => l.date === iso && l.anyDone).sort((a, b) => PEOPLE.indexOf(a.person) - PEOPLE.indexOf(b.person));
+  const [y, m, d] = iso.split("-").map(Number);
+  return `
+  <div class="cal-detail">
+    <div style="font-weight:600;margin-bottom:6px;">${d} de ${MONTH_LABELS[m - 1].toLowerCase()}</div>
+    ${logs.length ? logs.map(l => {
+      const done = (l.exercises || []).filter(e => e.done);
+      return `<div class="rec-row"><span class="dot" style="width:10px;height:10px;background:${PERSON_COLOR[l.person]};"></span>
+        <div><b>${escapeHtml(l.person)}</b> · ${escapeHtml(dayLabel(l.dayKey))}
+        <div class="muted" style="font-size:12px;">${done.length} de ${(l.exercises || []).length} ejercicios${done.length ? ": " + done.slice(0, 4).map(e => escapeHtml(e.name)).join(", ") + (done.length > 4 ? "…" : "") : ""}</div></div></div>`;
+    }).join("") : `<p class="muted" style="margin:0;">Nadie entrenó ese día.</p>`}
+  </div>`;
+}
+
+/* ---- Tarjeta de récords en Indicadores ---- */
+function renderRecordsCard() {
+  const events = computeRecordEvents();
+  const monthKey = todayISO().slice(0, 7);
+  const thisMonth = PEOPLE.map(p => ({ p, n: events.filter(e => e.person === p && e.date.startsWith(monthKey)).length }));
+  return `
+  <div class="card">
+    <h2 class="section-title" style="margin-bottom:4px;">Récords personales</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:12px;">Cada vez que alguien sube su mejor peso en un ejercicio.</p>
+    <div class="streaks" style="margin-bottom:6px;">
+      ${thisMonth.map(t => `<div class="streak"><div class="n mono" style="color:${PERSON_COLOR[t.p]};">${t.n}</div><div class="l">🏆 ${t.p} · este mes</div></div>`).join("")}
+    </div>
+    ${events.length ? events.slice(0, 6).map(e => `
+      <div class="rec-row">
+        <span class="dot" style="width:10px;height:10px;background:${PERSON_COLOR[e.person]};"></span>
+        <div style="flex:1;min-width:0;"><div style="font-weight:600;">${escapeHtml(e.name)}</div><div class="muted" style="font-size:12px;">${e.person} · ${formatShortDate(e.date)}</div></div>
+        <div class="mono" style="text-align:right;white-space:nowrap;"><b>${e.weight} kg</b><div class="muted" style="font-size:11px;">antes ${e.prev} kg</div></div>
+      </div>`).join("") : `<p class="muted" style="margin:0;">Todavía no hay récords.</p>`}
+  </div>`;
+}
+
+function triggerCelebration(full = true) {
   if (state.celebration) return; // ya hay una celebración en pantalla, no apilar otra encima
   const phrase = MOTIVATIONAL_PHRASES[Math.floor(Math.random() * MOTIVATIONAL_PHRASES.length)];
   const confetti = Array.from({ length: 26 }).map((_, i) => ({
     left: Math.random() * 100, color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
     delay: Math.random() * 0.35, duration: 1.1 + Math.random() * 0.9, rotate: Math.random() * 360,
   }));
-  state.celebration = { phrase, confetti };
+  const summary = computeSessionSummary();
+  state.celebration = { phrase, confetti: full ? confetti : [], full, summary };
+  if (full) stopRest();
   render();
+  buildShareImage(summary);
 }
 function closeCelebration(){ state.celebration = null; render(); }
 
@@ -902,6 +1376,14 @@ function editExerciseField(exId, field, value) {
 }
 function addExercise() {
   state.routine[state.editDay].push({ id: "ex" + Date.now().toString(36), name: "Nuevo ejercicio", sets: 3, reps: "12" });
+  render();
+}
+function moveExercise(exId, dir) {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // confirma lo que estés escribiendo
+  const list = state.routine[state.editDay];
+  const i = list.findIndex(ex => ex.id === exId), to = i + dir;
+  if (i < 0 || to < 0 || to >= list.length) return;
+  [list[i], list[to]] = [list[to], list[i]];
   render();
 }
 function removeExercise(exId) {
@@ -1110,16 +1592,75 @@ function renderRankingCatalogs() {
          block("Nombres", "people", "newPerson", "Nuevo nombre…");
 }
 
+/* ---- Configurar un teléfono: token pegado a mano o link de configuración ----
+   El link lleva el token después del "#", así nunca viaja al servidor de GitHub Pages;
+   al abrirlo, la app lo guarda en el teléfono y lo borra de la dirección. */
+function b64urlEncode(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64urlDecode(str) {
+  const b = str.replace(/-/g, "+").replace(/_/g, "/");
+  return decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))));
+}
+// Acepta un token tal cual o un link de configuración completo.
+function extractToken(text) {
+  const t = String(text || "").trim();
+  const m = t.match(/[#&?]setup=([A-Za-z0-9_\-]+)/);
+  if (m) { try { return b64urlDecode(m[1]).trim(); } catch (e) { return ""; } }
+  return t;
+}
+function storeToken(token) {
+  localStorage.setItem("gh_token", token);
+  state.tokenInvalid = false;
+  if (state.saveState === "error") setSaveState("pending");
+  flushSaves();
+}
+function setupLink() {
+  const base = location.origin + location.pathname.replace(/index\.html$/, "");
+  return `${base}#setup=${b64urlEncode(getToken())}`;
+}
+// Si la app se abrió con un link de configuración, guarda el token y limpia la dirección.
+function readSetupFromUrl() {
+  if (!/setup=/.test(location.hash)) return;
+  const token = extractToken(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (token) { localStorage.setItem("gh_token", token); setTimeout(() => toast("Teléfono configurado ✓ Ya puede guardar."), 300); }
+}
+
 function saveTokenPrompt() {
-  const t = prompt("Pega tu GitHub Personal Access Token (con permiso de escritura sobre este repo).\\nSe guarda solo en este navegador, nunca se sube al repo.");
-  if (t) {
-    localStorage.setItem("gh_token", t.trim());
-    state.tokenInvalid = false;
-    toast("Token guardado en este teléfono ✓");
-    if (state.saveState === "error") setSaveState("pending");
-    flushSaves();
-    render();
-  }
+  const t = prompt("Pega el link de configuración que te mandaron, o un GitHub Personal Access Token.\nSe guarda solo en este teléfono, nunca se sube al repo.");
+  if (!t) return;
+  const token = extractToken(t);
+  if (!token) { toast("⚠ Ese link no trae un token válido."); return; }
+  storeToken(token);
+  toast("Listo, este teléfono ya puede guardar ✓");
+  state.tokenSheet = false;
+  render();
+}
+function openTokenSheet() { state.tokenSheet = true; render(); }
+function closeTokenSheet() { state.tokenSheet = false; render(); }
+async function shareSetupLink() {
+  const url = setupLink();
+  try {
+    if (navigator.share) { await navigator.share({ title: "Gymbros", text: "Abre este link en Safari para dejar listo Gymbros en tu teléfono:", url }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copiado ✓ Pégalo en un chat privado."); }
+  catch (e) { prompt("Copia este link:", url); }
+}
+function renderTokenSheet() {
+  const has = !!getToken() && !state.tokenInvalid;
+  return `
+  <div class="modal-back" onclick="closeTokenSheet()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="grab"></div>
+      <h2 class="section-title" style="font-size:20px;margin-bottom:6px;">Configurar teléfonos</h2>
+      <p class="muted" style="margin:0 0 16px;">${has ? "Este teléfono ya puede guardar." : "Este teléfono todavía no puede guardar: pega aquí el link que te mandaron."}</p>
+      ${has ? `
+        <button class="btn btn-primary btn-block" onclick="shareSetupLink()" style="margin-bottom:8px;">Mandar link a otro teléfono</button>
+        <p class="muted" style="margin:0 0 14px;font-size:12px;">El link lleva la llave para guardar en GitHub. Mándalo solo por chat privado a los gymbros. En el otro teléfono se abre una vez y queda listo; si ya tiene la app en inicio, se pega con el botón de abajo.</p>
+        <button class="btn btn-ghost btn-block" onclick="saveTokenPrompt()" style="margin-bottom:8px;">Cambiar token</button>`
+      : `<button class="btn btn-primary btn-block" onclick="saveTokenPrompt()" style="margin-bottom:8px;">Pegar link o token</button>`}
+      <button class="btn btn-ghost btn-block" onclick="closeTokenSheet()">Cerrar</button>
+    </div>
+  </div>`;
 }
 
 /* =========================================================================
@@ -1166,25 +1707,31 @@ function computeStreaks() {
   return result;
 }
 
+// Año en curso según la semana ISO de hoy (del 1 al 3 de enero de 2027 todavía es la semana 53 de 2026).
+// El arrastre de HISTORICAL_ATTENDANCE (semanas antes de usar la app) solo aplica a su año;
+// los años siguientes se cuentan solo con lo registrado en la app.
 function computeYearAttendance() {
-  const year = HISTORICAL_ATTENDANCE.year;
-  const todayWeek = Number(getISOWeekKey(todayISO()).split("-S")[1]);
+  const [yearStr, weekStr] = getISOWeekKey(todayISO()).split("-S");
+  const year = Number(yearStr);
+  const todayWeek = Number(weekStr);
+  const hist = year === HISTORICAL_ATTENDANCE.year ? HISTORICAL_ATTENDANCE : { weeksCovered: 0, weeksAttended: 0, avgDaysPerAttendedWeek: 0 };
 
   const realDates = new Set(
     state.logs
-      .filter(l => l.anyDone && l.date.startsWith(String(year)) && !EXCLUDED_FROM_YEAR_ATTENDANCE.includes(l.person))
-      .filter(l => Number(getISOWeekKey(l.date).split("-S")[1]) > HISTORICAL_ATTENDANCE.weeksCovered)
+      .filter(l => l.anyDone && !EXCLUDED_FROM_YEAR_ATTENDANCE.includes(l.person))
+      .filter(l => { const [y, w] = getISOWeekKey(l.date).split("-S"); return Number(y) === year && Number(w) > hist.weeksCovered; })
       .map(l => l.date)
   );
   const realWeeks = new Set(Array.from(realDates).map(getISOWeekKey));
 
-  const totalDaysAttended = HISTORICAL_ATTENDANCE.weeksAttended * HISTORICAL_ATTENDANCE.avgDaysPerAttendedWeek + realDates.size;
-  const totalWeeksAttended = HISTORICAL_ATTENDANCE.weeksAttended + realWeeks.size;
+  const totalDaysAttended = hist.weeksAttended * hist.avgDaysPerAttendedWeek + realDates.size;
+  const totalWeeksAttended = hist.weeksAttended + realWeeks.size;
 
   const weeksElapsed = todayWeek;
   const goalDays = weeksElapsed * ATTENDANCE_GOAL_DAYS_PER_WEEK;
 
   return {
+    year,
     daysPct: Math.min(100, Math.round((totalDaysAttended / goalDays) * 100)),
     weeksPct: Math.min(100, Math.round((totalWeeksAttended / weeksElapsed) * 100)),
     totalDaysAttended: Math.round(totalDaysAttended * 10) / 10,
@@ -1366,7 +1913,7 @@ function renderMain() {
   const recDay = recommendedDayFor(state.person, state.date);
   const operativaHtml = `
     <div class="card">
-      <p class="eyebrow">Progreso de hoy</p>
+      <p class="eyebrow">${state.date === todayISO() ? "Progreso de hoy" : `Progreso del ${formatShortDate(state.date)}`}</p>
       <div class="between" style="align-items:flex-end;margin-bottom:10px;">
         <div><div class="muted" style="font-size:12px;margin-bottom:4px;">Progreso</div><div class="bignum mono">${donePct}%</div></div>
         <div class="muted">Ejercicios: <b class="mono" style="color:var(--text);">${doneCount}/${dayExercises.length}</b></div>
@@ -1380,6 +1927,8 @@ function renderMain() {
         <div><div class="stat-circle mono">${myStats.daysWeek}</div><div class="stat-cap">Días esta<br>semana</div></div>
       </div>
     </div>
+
+    ${renderBrosWeekCard()}
 
     <div class="card">
       <div class="date-row">
@@ -1409,27 +1958,30 @@ function renderMain() {
       ${dayExercises.length === 0 ? `<div class="excard"><p class="muted" style="margin:0;">Sin ejercicios para este día.</p></div>` : dayExercises.map(ex => {
         const d = state.draft[ex.id] || { weight: "", done: false };
         const prev = previousExerciseEntry(ex.name);
+        const withWeight = usesWeight(ex);
+        const sug = withWeight && !String(d.weight ?? "").trim() ? weightSuggestion(ex, prev) : null;
         return `
-        <div class="excard ${d.done ? "done" : ""}">
+        <div class="excard ${d.done ? "done" : ""}" id="exc-${ex.id}">
           <div class="exhead">
-            <button class="check ${d.done ? "done" : ""}" onclick="toggleDone('${ex.id}')" aria-label="Marcar como hecho">${d.done ? "✓" : ""}</button>
+            <button class="check ${d.done ? "done" : ""}" id="ck-${ex.id}" onclick="toggleDone('${ex.id}')" aria-label="Marcar como hecho">${d.done ? "✓" : ""}</button>
             <div class="exinfo" data-exname="${escapeHtml(ex.name)}" onclick="openExerciseProgress(this.dataset.exname)">
               <div class="exname">${escapeHtml(ex.name)} <span class="chev">›</span></div>
-              <div class="exsub mono">${escapeHtml(ex.sets)} series × ${escapeHtml(ex.reps)} reps</div>
+              <div class="exsub mono">${setsLabel(ex)} <span id="pr-${ex.id}">${withWeight ? renderPrBadge(ex, d.weight) : ""}</span></div>
             </div>
-            <label class="wtbox" for="wt-${ex.id}" style="margin:0;">
-              <input type="text" inputmode="decimal" id="wt-${ex.id}" placeholder="0" class="wtinput mono" value="${escapeHtml(d.weight)}" oninput="updateWeight('${ex.id}', this.value)" autocomplete="off" />
+            ${withWeight ? `<label class="wtbox" for="wt-${ex.id}" style="margin:0;">
+              <input type="text" inputmode="decimal" id="wt-${ex.id}" placeholder="${prev && prev.weight ? escapeHtml(prev.weight) : "0"}" class="wtinput mono" value="${escapeHtml(d.weight)}" oninput="updateWeight('${ex.id}', this.value)" autocomplete="off" />
               <span>kg</span>
-            </label>
+            </label>` : ""}
           </div>
           <div class="repsrow">
-            <span class="lbl">Reps</span>
+            <span class="lbl">${timeUnit(ex) || "Reps"}</span>
             ${Array.from({ length: setCount(ex) }).map((_, i) => `<input type="text" inputmode="numeric" id="rp-${ex.id}-${i}" class="repinput mono" placeholder="${i + 1}" value="${escapeHtml((d.repsDone || [])[i] ?? "")}" oninput="updateReps('${ex.id}', ${i}, this.value)" autocomplete="off" />`).join("")}
             ${renderRepStatus(ex, d.repsDone)}
-            ${prev ? `<div class="repprev mono">Anterior · ${formatShortDate(prev.date)}: ${prev.weight ? escapeHtml(prev.weight) + " kg" : "—"}${prev.repsDone.length ? " · " + prev.repsDone.map(escapeHtml).join(" / ") : ""}</div>` : ""}
+            ${prev ? `<div class="repprev mono">Anterior · ${formatShortDate(prev.date)}: ${withWeight ? (prev.weight ? escapeHtml(prev.weight) + " kg" : "—") : ""}${prev.repsDone.length ? (withWeight ? " · " : "") + prev.repsDone.map(escapeHtml).join(" / ") : ""}${sug ? ` <button class="sug-btn" id="sg-${ex.id}" onclick="fillWeight('${ex.id}', ${sug.value})">${sug.label}</button>` : ""}</div>` : ""}
           </div>
         </div>`;
       }).join("")}
+      ${doneCount > 0 ? `<div class="exlist-foot"><button class="btn btn-primary btn-block" onclick="finishSession()">${doneCount === dayExercises.length ? "Ver resumen de la sesión" : "Terminar sesión"}</button></div>` : ""}
     </div>
 
     <button class="btn btn-ghost btn-block" onclick="toggleEditMode()" style="margin-bottom:14px;">${state.editMode ? "Cerrar edición de rutina" : "Editar rutina"}</button>
@@ -1461,6 +2013,8 @@ function renderMain() {
 
     ${renderTopExercisesCard()}
 
+    ${renderRecordsCard()}
+
     <div class="card">
       <div class="between" style="margin-bottom:12px;">
         <button class="icon-btn" onclick="goToPrevMonth()" aria-label="Mes anterior">‹</button>
@@ -1474,15 +2028,16 @@ function renderMain() {
         ${calCells.map(cell => {
           if (!cell) return `<div></div>`;
           const isToday = cell.iso === todayISO();
-          return `<div class="calcell ${isToday ? "today" : ""}">
+          return `<button class="calcell ${isToday ? "today" : ""} ${state.calSelected === cell.iso ? "sel" : ""}" onclick="selectCalDay('${cell.iso}')" aria-label="Ver ${cell.day}">
             <span class="mono" style="font-size:12px;font-weight:600;${cell.people.length ? "" : "color:var(--muted);"}">${cell.day}</span>
             <div class="row" style="gap:2px;min-height:6px;">
               ${cell.people.map(p => `<span class="dot" style="background:${PERSON_COLOR[p]}"></span>`).join("")}
             </div>
-          </div>`;
+          </button>`;
         }).join("")}
       </div>
       ${legendHtml()}
+      ${renderCalDayDetail()}
     </div>
 
     ${renderProgressCard()}
@@ -1494,7 +2049,7 @@ function renderMain() {
         <div class="hero-brand"><img src="icon-192.png?v=3" alt="" />Gymbros</div>
         <div class="row">
           <button class="icon-btn" onclick="refreshData(true)" title="Actualizar datos" aria-label="Actualizar datos">${ICON_REFRESH}</button>
-          ${HARDCODED_TOKEN && HARDCODED_TOKEN.trim() ? "" : `<button class="icon-btn" onclick="saveTokenPrompt()" title="Configurar token de GitHub" aria-label="Token">🔑</button>`}
+          ${HARDCODED_TOKEN && HARDCODED_TOKEN.trim() ? "" : `<button class="icon-btn" onclick="openTokenSheet()" title="Configurar teléfonos" aria-label="Configurar teléfonos">🔑</button>`}
           <button class="icon-btn" onclick="handleLogout()" title="Cerrar sesión" aria-label="Cerrar sesión">${ICON_LOGOUT}</button>
         </div>
       </div>
@@ -1507,6 +2062,7 @@ function renderMain() {
 
     <div class="${state.section === "operativa" ? "lift" : "below-hero"}">
     <div id="updateBanner">${renderUpdateBanner()}</div>
+    <div id="offlineBanner">${renderOfflineBanner()}</div>
     <div id="saveBanner">${renderSaveBanner()}</div>
 
     ${state.section === "indicadores" ? indicadoresHtml : state.section === "ranking" ? renderRankingSection() : operativaHtml}
@@ -1514,6 +2070,7 @@ function renderMain() {
 
     ${state.celebration ? renderCelebration() : ""}
     ${state.progressModalOpen ? renderExerciseModal() : ""}
+    ${state.tokenSheet ? renderTokenSheet() : ""}
 
     <nav class="bottom-nav">
       <button class="nav-item ${state.section === "operativa" ? "active" : ""}" onclick="selectSection('operativa')">
@@ -1621,7 +2178,7 @@ function renderYearAttendanceCard() {
   const ya = computeYearAttendance();
   return `
   <div class="card">
-    <h2 class="section-title">Asistencia del año</h2>
+    <h2 class="section-title">Asistencia del año ${ya.year}</h2>
     <p class="stat-line"><span>Días asistidos</span><b class="mono">${ya.daysPct}%</b></p>
     <div class="track" style="margin-bottom:6px;"><div style="width:${ya.daysPct}%;background:linear-gradient(90deg,var(--omar),var(--edson));"></div></div>
     <p class="muted" style="margin:0 0 16px;font-size:12px;">${ya.totalDaysAttended} / ${ya.goalDays} días · meta ${ATTENDANCE_GOAL_DAYS_PER_WEEK} días/semana</p>
@@ -1690,13 +2247,18 @@ function renderEditPanel() {
     <div class="grid4" style="margin-bottom:14px;grid-template-columns:repeat(${DAY_ORDER.length},1fr);">
       ${DAY_ORDER.map(d => `<button class="pill ${state.editDay === d ? "active" : ""}" onclick="selectEditDay('${d}')">${DAY_META[d].label}</button>`).join("")}
     </div>
-    ${list.map(ex => `
-      <div class="row" style="margin-bottom:8px;">
-        <input type="text" value="${escapeHtml(ex.name)}" style="flex:1;min-width:0;" onchange="editExerciseField('${ex.id}','name',this.value)" />
-        <input type="text" inputmode="numeric" value="${escapeHtml(ex.sets)}" style="width:46px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','sets',this.value)" />
-        <span class="muted">x</span>
-        <input type="text" value="${escapeHtml(ex.reps)}" style="width:62px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','reps',this.value)" />
-        <button class="icon-btn" onclick="removeExercise('${ex.id}')" style="color:var(--red);" aria-label="Quitar ejercicio">🗑</button>
+    ${list.map((ex, i) => `
+      <div class="edit-ex">
+        <input type="text" value="${escapeHtml(ex.name)}" style="width:100%;margin-bottom:6px;" onchange="editExerciseField('${ex.id}','name',this.value)" />
+        <div class="row">
+          <input type="text" inputmode="numeric" value="${escapeHtml(ex.sets)}" style="width:50px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','sets',this.value)" aria-label="Series" />
+          <span class="muted">x</span>
+          <input type="text" value="${escapeHtml(ex.reps)}" style="width:80px;text-align:center;padding-left:4px;padding-right:4px;" onchange="editExerciseField('${ex.id}','reps',this.value)" aria-label="Repeticiones" />
+          <span style="flex:1;"></span>
+          <button class="rank-btn" ${i === 0 ? "disabled" : ""} onclick="moveExercise('${ex.id}',-1)" aria-label="Subir">▲</button>
+          <button class="rank-btn" ${i === list.length - 1 ? "disabled" : ""} onclick="moveExercise('${ex.id}',1)" aria-label="Bajar">▼</button>
+          <button class="rank-btn rank-del" onclick="removeExercise('${ex.id}')" aria-label="Quitar ejercicio">🗑</button>
+        </div>
       </div>
     `).join("")}
     <button class="btn btn-ghost btn-block" onclick="addExercise()" style="border-style:dashed;margin-bottom:12px;">+ Agregar ejercicio</button>
@@ -1732,12 +2294,29 @@ function renderCelebration() {
   <div id="celebration" onclick="closeCelebration()">
     ${c.confetti.map(p => `<span class="confetti-piece" style="left:${p.left}%;background:${p.color};animation:confetti-fall ${p.duration}s ease-in ${p.delay}s forwards;transform:rotate(${p.rotate}deg);"></span>`).join("")}
     <div class="celeb-card" onclick="event.stopPropagation()">
-      <div class="lockicon" style="font-size:26px;">🎉</div>
-      <p class="font-display" style="font-size:26px;margin:8px 0;">¡Rutina completa!</p>
+      <div class="lockicon" style="font-size:26px;">${c.full ? "🎉" : "💪"}</div>
+      <p class="font-display" style="font-size:26px;margin:8px 0;">${c.full ? "¡Rutina completa!" : "Sesión terminada"}</p>
       <p style="font-size:15px;color:var(--muted);margin:0;">${escapeHtml(c.phrase)}</p>
-      <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="closeCelebration()">Cerrar</button>
+      ${c.summary ? renderSummaryBody(c.summary) : ""}
+      <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="shareSummary()">Compartir en el grupo</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeCelebration()">Cerrar</button>
     </div>
   </div>`;
+}
+
+function renderSummaryBody(s) {
+  const cmp = volumeCompare(s);
+  return `
+    <div class="sum-stats">
+      <div><b class="mono">${s.done}/${s.total}</b><span>ejercicios</span></div>
+      <div><b class="mono">${s.volume ? formatVolume(s.volume) : "—"}</b><span>volumen</span></div>
+      <div><b class="mono" style="${s.records.length ? "color:var(--accent-deep);" : ""}">${s.records.length}</b><span>${s.records.length === 1 ? "récord" : "récords"}</span></div>
+    </div>
+    ${s.records.length ? `<p style="margin:0 0 8px;font-size:13px;">🏆 Récord en ${s.records.map(escapeHtml).join(", ")}</p>` : ""}
+    ${cmp ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">${escapeHtml(cmp)}</p>` : ""}
+    <div class="sum-list">
+      ${s.rows.map(r => `<div><span>${r.done ? "✓" : "–"} ${escapeHtml(r.name)}</span><span class="mono muted">${escapeHtml(r.detail || (r.done ? "" : "pendiente"))}</span></div>`).join("")}
+    </div>`;
 }
 
 function attachMainEvents() { /* todos los handlers están inline vía onclick/oninput/onchange */ }
@@ -1813,11 +2392,15 @@ document.addEventListener("visibilitychange", () => {
   if (Date.now() - lastRefresh > 20000) refreshData();
 });
 window.addEventListener("pagehide", () => { flushSaves(); });
-window.addEventListener("online", () => { if (state.saveState === "error" || pendingFor(state.person || "").length) flushSaves(); });
+window.addEventListener("online", () => {
+  if (state.saveState === "error" || pendingFor(state.person || "").length) flushSaves();
+  if (state.offlineSince) refreshData();
+});
 
 /* =========================================================================
    ARRANQUE
    ========================================================================= */
+readSetupFromUrl();
 // sesión de la versión anterior (login único, sin persona): pedir que entren con su usuario
 localStorage.removeItem("gym_authed");
 const savedUser = localStorage.getItem("gym_user");
@@ -1830,6 +2413,8 @@ if (savedUser && Object.prototype.hasOwnProperty.call(USERS, savedUser)) {
   render();
 }
 checkForUpdate();
+// Para que la app abra aunque no haya señal (ver sw.js).
+if ("serviceWorker" in navigator && !LOCAL_MODE) navigator.serviceWorker.register("sw.js").catch(e => console.error(e));
 </script>
 </body>
 </html>
