@@ -141,13 +141,23 @@
   /* Operativa: fecha, días y ejercicios */
   .date-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
   .date-input{background:var(--surface-2)!important;border:1px solid var(--line-2)!important;border-radius:999px!important;padding:6px 14px!important;font-size:15px!important;font-weight:500;color:var(--text);min-height:36px;}
-  .day-scroll{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:2px 16px;}
-  .day-scroll::-webkit-scrollbar{display:none;}
-  .day-chip{flex:none;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font-weight:500;font-size:14px;cursor:pointer;font-family:inherit;transition:background .15s ease,color .15s ease;}
-  .day-chip .day-icon{display:flex;}
-  .day-chip .day-icon svg{width:16px;height:16px;}
-  .day-chip.active{background:var(--hero);color:#fff;border-color:transparent;}
-  .day-chip.active .day-icon{color:var(--accent);}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .rcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:13px 13px 12px;border-radius:16px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-family:inherit;transition:background .15s ease,border-color .15s ease;}
+  .rcard:active{transform:scale(.98);}
+  .rcard .r-icon{width:32px;height:32px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);}
+  .rcard .r-icon svg{width:17px;height:17px;}
+  .rcard .r-name{font-weight:600;font-size:15px;line-height:1.2;}
+  .rcard .r-meta{font-size:12px;color:var(--muted);}
+  .rcard.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;}
+  .rcard.wide .r-text{display:flex;flex-direction:column;gap:2px;}
+  .rcard.active{background:var(--hero);border-color:var(--hero);color:#fff;}
+  .rcard.active .r-icon{background:rgba(255,255,255,.1);color:var(--accent);}
+  .rcard.active .r-meta{color:rgba(255,255,255,.65);}
+  .rcard.rec:not(.active){border-color:var(--accent);}
+  .r-badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--accent);color:#141416;}
+  .r-done{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:999px;background:#1F9D55;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .step-label{display:inline-flex;align-items:center;gap:6px;}
+  .step-num{width:20px;height:20px;border-radius:999px;background:var(--accent);color:#141416;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;}
   .day-sub{margin:12px 0 0;font-size:13px;color:var(--muted);}
   .exlist{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
   .exlist-head{padding:16px 16px 4px;}
@@ -234,7 +244,7 @@ const LOGS_DIR   = "logs";              // sesiones: un archivo por persona (log
 // ⚠️ SÚBELA EN CADA CAMBIO DE ESTE ARCHIVO (fecha + número). Los teléfonos comparan
 // esta versión con la publicada y, si cambió, se actualizan solos al abrir la app
 // (o muestran "Hay una versión nueva" si estás a media captura).
-const APP_VERSION = "2026.12.17-3";
+const APP_VERSION = "2026.12.17-4";
 
 // ⚠️ Pega tu GitHub Personal Access Token aquí, entre las comillas, si quieres
 // que funcione para cualquiera sin configurar nada por su lado. Con esto
@@ -491,7 +501,7 @@ async function loadData() {
   if (!state.routine) { render(); return; } // muestra el error en vez de quedarse cargando
   state.hasLoaded = true;
   if (state.tokenInvalid) setSaveState("error", "Tu token de GitHub caducó: toca 🔑 y pega uno nuevo para poder guardar.");
-  state.dayKey = findActiveDayFor(state.person, todayISO()) || nextRotationDay(state.person);
+  state.dayKey = recommendedDayFor(state.person, todayISO());
   rebuildDraft();
   render();
   // si quedó algo sin subir la vez pasada (app cerrada, sin señal...), se sube ahora
@@ -569,6 +579,18 @@ function normalizeRanking(r) {
 function findActiveDayFor(person, dateStr) {
   const match = state.logs.find(l => l.person === person && l.date === dateStr && l.anyDone && DAY_ORDER.includes(l.dayKey));
   return match ? match.dayKey : null;
+}
+
+// Rutina recomendada para una fecha: la que ya empezó ese día, o la siguiente de la
+// rotación después de su último día completado antes de esa fecha.
+function recommendedDayFor(person, dateStr) {
+  const active = findActiveDayFor(person, dateStr);
+  if (active) return active;
+  const last = state.logs
+    .filter(l => l.person === person && l.anyDone && ROTATION.includes(l.dayKey) && l.date < dateStr)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .pop();
+  return last ? ROTATION[(ROTATION.indexOf(last.dayKey) + 1) % ROTATION.length] : ROTATION[0];
 }
 
 // Día que le toca a la persona: el siguiente de ROTATION después de su último día completado.
@@ -762,7 +784,7 @@ async function handleLogout(){
 }
 function selectDay(d){ state.dayKey = d; rebuildDraft(); render(); }
 function selectSection(s){ state.section = s; render(); }
-function changeDate(v){ state.date = v; rebuildDraft(); render(); }
+function changeDate(v){ state.date = v; state.dayKey = recommendedDayFor(state.person, v); rebuildDraft(); render(); }
 
 function toggleDone(exId) {
   const dayExercises = (state.routine[state.dayKey] || []);
@@ -1330,6 +1352,7 @@ function renderMain() {
   const donePct = dayExercises.length ? Math.round((doneCount / dayExercises.length) * 100) : 0;
 
   const myStats = computePersonStats(state.person);
+  const recDay = recommendedDayFor(state.person, state.date);
   const operativaHtml = `
     <div class="card">
       <p class="eyebrow">Progreso de hoy</p>
@@ -1349,19 +1372,28 @@ function renderMain() {
 
     <div class="card">
       <div class="date-row">
-        <h2 class="section-title" style="margin:0;">Rutina</h2>
+        <h2 class="section-title step-label" style="margin:0;"><span class="step-num">1</span>Elige tu rutina</h2>
         <input type="date" class="date-input mono" value="${state.date}" onchange="changeDate(this.value)" />
       </div>
-      <div class="day-scroll">
-        ${DAY_ORDER.map(d => `<button class="day-chip ${state.dayKey === d ? "active" : ""}" onclick="selectDay('${d}')"><span class="day-icon">${DAY_META[d].icon}</span>${DAY_META[d].label}</button>`).join("")}
+      <div class="rgrid">
+        ${DAY_ORDER.map(d => {
+          const n = (state.routine[d] || []).length;
+          const isRec = d === recDay, isActive = state.dayKey === d;
+          const doneThatDay = state.logs.some(l => l.person === state.person && l.date === state.date && l.dayKey === d && l.anyDone);
+          const corner = isRec ? `<span class="r-badge">${state.date === todayISO() ? "Hoy" : "Toca"}</span>` : (doneThatDay ? `<span class="r-done">✓</span>` : "");
+          const meta = `${n} ${n === 1 ? "ejercicio" : "ejercicios"}`;
+          return d === "cardio"
+            ? `<button class="rcard wide ${isActive ? "active" : ""} ${isRec ? "rec" : ""}" onclick="selectDay('${d}')">${corner}<span class="r-icon">${DAY_META[d].icon}</span><span class="r-text"><span class="r-name">${DAY_META[d].label}</span><span class="r-meta">${meta}</span></span></button>`
+            : `<button class="rcard ${isActive ? "active" : ""} ${isRec ? "rec" : ""}" onclick="selectDay('${d}')">${corner}<span class="r-icon">${DAY_META[d].icon}</span><span class="r-name">${DAY_META[d].label}</span><span class="r-meta">${meta}</span></button>`;
+        }).join("")}
       </div>
-      <p class="day-sub">${DAY_META[state.dayKey].sub}</p>
+      <p class="day-sub">${state.dayKey === recDay ? (state.date === todayISO() ? "Recomendada para hoy. " : "Recomendada para ese día. ") : ""}${DAY_META[state.dayKey].sub}</p>
     </div>
 
     <div class="exlist">
       <div class="exlist-head">
+        <p class="eyebrow step-label" style="margin:0 0 4px;"><span class="step-num">2</span>Ejercicios</p>
         <h2>${DAY_META[state.dayKey].label}</h2>
-        <p class="eyebrow" style="margin:2px 0 0;">Lista de ejercicios</p>
       </div>
       ${dayExercises.length === 0 ? `<div class="excard"><p class="muted" style="margin:0;">Sin ejercicios para este día.</p></div>` : dayExercises.map(ex => {
         const d = state.draft[ex.id] || { weight: "", done: false };
